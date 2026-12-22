@@ -1,0 +1,93 @@
+<main class="page" [class.dark-mode]="darkMode()">
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Snake home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>THE ARCADE <small>CLASSICS CLUB</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="top-label"><span class="status-dot"></span> READY PLAYER ONE</span>
+        <button class="theme-toggle" type="button" [attr.aria-pressed]="darkMode()" (click)="toggleDarkMode()">DARK MODE <span>{{ darkMode() ? 'ON' : 'OFF' }}</span></button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <p class="eyebrow"><span>01</span> &nbsp; / &nbsp; THE ORIGINAL TIME KILLER</p>
+        <h1>Good old <em>snake.</em></h1>
+        <p class="subtitle">A little nostalgia, one bite at a time.</p>
+      </div>
+      <div class="edition">THE CLASSICS<br><strong>NO. 001</strong></div>
+    </section>
+
+    <section class="game-layout" aria-label="Snake game">
+      <div class="game-card">
+        <div class="game-top">
+          <div class="game-name"><span class="mini-grid" aria-hidden="true">▦</span> SNAKE <span class="game-version">/ CLASSIC MODE</span></div>
+          <div class="score">
+            <span>SCORE</span><strong aria-live="polite">{{ score().toString().padStart(2, '0') }}</strong>
+            <span role="img" [attr.aria-label]="'Lives: ' + lives()" aria-live="polite">Lives:&nbsp;@for (heart of lifeIcons(); track heart) { <svg class="life-heart" width="15" height="15" viewBox="0 0 24 24" fill="#d94343" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg> }</span>
+          </div>
+        </div>
+        <div class="screen-frame">
+          <div class="board" role="img" [attr.aria-label]="'Game board. Score ' + score() + '. ' + state()">
+            @for (cell of cells; track cell) {
+              <span class="cell" [class.snake]="occupied().has(cell)" [class.head]="head() === cell" [class.food]="foodCell() === cell && state() !== 'won'" [class.blocker]="blockers().has(cell)"></span>
+            }
+          </div>
+          @if (state() !== 'playing') {
+            <div class="overlay">
+              <div class="overlay-card">
+                @if (state() === 'ready') {
+                  <span class="overlay-icon" aria-hidden="true">✦</span>
+                  <h2>Ready to roll?</h2>
+                  <p>Eat, grow, and don't bite your tail.</p>
+                  <button class="primary-button" (click)="start()">START GAME <span>→</span></button>
+                } @else if (state() === 'paused') {
+                  <span class="overlay-icon" aria-hidden="true">Ⅱ</span>
+                  <h2>Take your time.</h2>
+                  <p>Your snake isn't going anywhere.</p>
+                  <button class="primary-button" (click)="togglePause()">RESUME GAME <span>→</span></button>
+                } @else {
+                  <span class="overlay-icon" aria-hidden="true">✦</span>
+                  <h2>{{ state() === 'won' ? 'You filled the board!' : 'Game over.' }}</h2>
+                  <p>You collected {{ score() }} {{ score() === 1 ? 'bite' : 'bites' }}. Nice run!</p>
+                  <button class="primary-button" (click)="start()">PLAY AGAIN <span>→</span></button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        <div class="game-bottom">
+          <span><span class="status-dot"></span> {{ state() === 'playing' ? 'GAME IN PROGRESS' : state() === 'paused' ? 'GAME PAUSED' : 'CLASSIC ARCADE GAME' }}</span>
+          <button class="text-button" (click)="togglePause()" [disabled]="state() !== 'playing' && state() !== 'paused'">
+            {{ state() === 'paused' ? 'RESUME' : 'PAUSE' }} <span> / P</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="instructions">
+          <p class="section-label">THE BASICS <span>↘</span></p>
+          <h2>Small snake.<br><em>Big appetite.</em></h2>
+          <p>Collect the dots to grow longer. Go through walls to appear on the opposite side, but watch out for the blockers and your tail.</p>
+          <div class="divider"></div>
+          <div class="control-heading">HOW TO PLAY <span>01 — 03</span></div>
+          <div class="instruction-row"><span class="number">01</span><p>Use your <strong>arrow keys</strong> or <strong>W A S D</strong> to move.</p></div>
+          <div class="instruction-row"><span class="number">02</span><p>Eat the dots. Each one earns you <strong>one point.</strong></p></div>
+          <div class="instruction-row"><span class="number">03</span><p>Wrap through walls, but avoid the blockers and your tail!</p></div>
+        </div>
+        <div class="touch-panel">
+          <div><p class="section-label">ON THE MOVE?</p><p>Use the controls below<br>to steer your snake.</p></div>
+          <div class="dpad" aria-label="Direction controls">
+            <button class="up" aria-label="Move up" (click)="turn('up')">↑</button>
+            <button class="left" aria-label="Move left" (click)="turn('left')">←</button>
+            <button class="down" aria-label="Move down" (click)="turn('down')">↓</button>
+            <button class="right" aria-label="Move right" (click)="turn('right')">→</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+    <footer><span>MADE FOR PLAYING, NOT SCROLLING.</span><span>GOOD GAMES NEVER GET OLD. © THE ARCADE</span></footer>
+  </div>
+</main>
