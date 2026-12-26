@@ -202,6 +202,11 @@ describe('Snake', () => {
 describe('Snake interface', () => {
   afterEach(() => {
     localStorage.removeItem('snake-dark-mode');
+    localStorage.removeItem('arcade-colors');
+    localStorage.removeItem('arcade-colors-v2');
+    for (const setting of ['background', 'primary', 'secondary']) {
+      document.documentElement.style.removeProperty(`--arcade-${setting}`);
+    }
   });
 
   it('opens the game from the home page', async () => {
@@ -234,8 +239,8 @@ describe('Snake interface', () => {
     for (const route of ['/', '/snake', '/frogger', '/pacman']) {
       await harness.navigateByUrl(route);
       const element = harness.routeNativeElement as HTMLElement;
-      const page = element.querySelector<HTMLElement>('.page')!;
-      expect(getComputedStyle(page).backgroundColor).toBe('rgb(24, 33, 28)');
+      expect(element.querySelector('.page')).not.toBeNull();
+      expect(document.documentElement.style.getPropertyValue('--arcade-background')).toBe('#18211c');
       expect(element.querySelector('.theme-toggle')).toBeNull();
     }
   });

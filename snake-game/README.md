@@ -19,7 +19,7 @@ Pick Snake on the home page (or go to `/snake`). The logo at the top takes you b
 
 Start with no lives and use the arrow keys, WASD, or the on-screen arrows to steer. Eat dots to grow and earn points; going through a wall brings you out on the opposite side, but avoid your tail and the randomly placed blockers. You earn a life every 8 points. Hitting a blocker or your tail with a life uses it and cuts your snake in half (the blocker is smashed); without a life, the game ends. Two more blockers appear every 10 points. Use the pause button or P to pause and resume.
 
-The arcade uses dark mode on every page.
+The arcade uses dark mode on every page. Open Settings in the header to customize the background, panel (primary), and button and accent (secondary) colors. Colors are saved in your browser and must keep text readable.
 
 ## Frogger
 

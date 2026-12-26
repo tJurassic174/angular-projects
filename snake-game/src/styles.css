@@ -1,20 +1,35 @@
 * { box-sizing: border-box; }
-html { min-width: 320px; background: #18211c; color-scheme: dark; }
+html { min-width: 320px; background: var(--arcade-background, #18211c); color-scheme: dark; }
 body { margin: 0; color: #e5ebdf; font-family: Arial, Helvetica, sans-serif; }
 button, a { font: inherit; }
 button { cursor: pointer; }
-button:focus-visible, a:focus-visible { outline: 3px solid #e98650; outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #e98650; outline-offset: 3px; }
 
 /* Layout shared by the home and game pages */
-.page { min-height: 100vh; padding: 0 32px; background: #18211c; }
+.page { min-height: 100vh; padding: 0 32px; background: var(--arcade-background, #18211c); }
 .shell { max-width: 1190px; margin: auto; }
 .topbar { height: 83px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #3c4c3e; }
 .brand { display: flex; gap: 11px; align-items: center; color: #e5ebdf; text-decoration: none; font-size: 13px; font-weight: 900; letter-spacing: .06em; line-height: 1.15; }
 .brand small { display: block; margin-top: 3px; font-size: 8px; letter-spacing: .19em; }
-.brand-mark { width: 35px; height: 35px; display: grid; place-items: center; color: #18291e; background: #8daf79; border-radius: 50%; font: italic 900 23px Georgia, serif; }
+.brand-mark { width: 35px; height: 35px; display: grid; place-items: center; color: #1b2b1d; background: var(--arcade-secondary, #a7c993); border-radius: 50%; font: italic 900 23px Georgia, serif; }
 .top-label, .eyebrow, footer { font-weight: 800; letter-spacing: .12em; font-size: 10px; }
 .top-label { color: #adbea9; }
-.status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #86a75b; }
+.top-actions { position: relative; display: flex; align-items: center; gap: 20px; }
+.settings-toggle, .settings-close { display: grid; place-items: center; border: 0; background: transparent; color: #e5ebdf; }
+.settings-toggle { width: 40px; height: 40px; border: 1px solid #657b60; border-radius: 4px; }
+.settings-toggle:hover, .settings-close:hover { background: #344639; }
+.settings-toggle svg { width: 21px; height: 21px; }
+.settings-panel { position: absolute; z-index: 10; top: calc(100% + 10px); right: 0; width: min(300px, calc(100vw - 36px)); padding: 20px; border: 1px solid #657b60; background: var(--arcade-primary, #26342a); box-shadow: 0 8px 26px #0008; }
+.settings-heading { display: flex; align-items: center; justify-content: space-between; }
+.settings-heading h2 { font: 700 22px Georgia, serif; }
+.settings-close { width: 32px; height: 32px; font-size: 24px; }
+.settings-panel p { margin: 8px 0 16px; color: #c0d0ba; font-size: 12px; line-height: 1.5; }
+.settings-panel label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; color: #e5ebdf; font-size: 13px; }
+.settings-panel input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid #7a8874; background: transparent; cursor: pointer; }
+.settings-panel .settings-error { color: #ffc0a8; }
+.settings-reset { padding: 10px 12px; border: 0; background: var(--arcade-secondary, #a7c993); color: #1b2b1d; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.settings-reset:hover { filter: brightness(1.1); }
+.status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--arcade-secondary, #a7c993); }
 .intro { display: flex; justify-content: space-between; align-items: end; padding: 61px 0 35px; }
 h1, h2, p { margin: 0; }
 .eyebrow { color: #adbea9; margin: 0 0 17px; }
