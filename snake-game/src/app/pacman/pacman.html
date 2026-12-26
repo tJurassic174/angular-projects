@@ -1,0 +1,86 @@
+<main class="page">
+  <div class="shell">
+    <app-header />
+    <section class="intro">
+      <div>
+        <p class="eyebrow"><span>03</span> &nbsp; / &nbsp; THE MAZE CHASE</p>
+        <h1>Chomp <em>on.</em></h1>
+        <p class="subtitle">A little appetite. A big maze.</p>
+      </div>
+      <div class="edition">THE CLASSICS<br><strong>NO. 003</strong></div>
+    </section>
+
+    <section class="game-layout" aria-label="Pac-Man game">
+      <div class="game-card">
+        <div class="game-top">
+          <div class="game-name">PAC-MAN <span class="game-version">/ LEVEL {{ level() }}</span></div>
+          <div class="score">
+            <span>SCORE</span><strong aria-live="polite">{{ score() }}</strong>
+            <span [attr.aria-label]="'Lives: ' + lives()" role="img">Lives: @for (life of lifeIcons(); track life) { <b class="life">●</b> }</span>
+          </div>
+        </div>
+        <div class="screen-frame">
+          <div class="maze" role="img" [attr.aria-label]="'Maze. Level ' + level() + '. ' + pellets().size + ' pellets remaining. ' + state()">
+            @for (cell of cells; track cell.id) {
+              <span class="maze-cell" [class.wall]="cell.wall">
+                @if (pellets().has(cell.id)) {
+                  <span class="pellet" [class.power-pellet]="cell.power"></span>
+                }
+              </span>
+            }
+            <span class="character player" [class.up]="direction() === 'up'" [class.down]="direction() === 'down'" [class.left]="direction() === 'left'" [style.left.%]="displayedPlayer().x * 100 / size" [style.top.%]="displayedPlayer().y * 100 / size">
+              <span class="mouth"></span>
+            </span>
+            @for (ghost of ghosts(); track ghost.id) {
+              <span class="character ghost" [class.frightened]="powerTicks() > 0" [class.respawning]="ghost.respawn > 0" [class.ghost-0]="ghost.id === 0" [class.ghost-1]="ghost.id === 1" [class.ghost-2]="ghost.id === 2" [class.ghost-3]="ghost.id === 3" [style.left.%]="(displayedGhosts()[ghost.id] || ghost.position).x * 100 / size" [style.top.%]="(displayedGhosts()[ghost.id] || ghost.position).y * 100 / size"><span class="eyes"></span></span>
+            }
+          </div>
+          @if (state() !== 'playing') {
+            <div class="overlay">
+              <div class="overlay-card">
+                @if (state() === 'ready') {
+                  <h2>Ready to chomp?</h2>
+                  <p>Clear the maze and watch out for ghosts.</p>
+                  <button class="primary-button" (click)="start()">START GAME <span>→</span></button>
+                } @else if (state() === 'paused') {
+                  <h2>Taking a breather.</h2>
+                  <p>The maze will be right here.</p>
+                  <button class="primary-button" (click)="togglePause()">RESUME GAME <span>→</span></button>
+                } @else {
+                  <h2>Game over.</h2>
+                  <p>You scored {{ score() }} points.</p>
+                  <button class="primary-button" (click)="start()">PLAY AGAIN <span>→</span></button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        <div class="game-bottom">
+          <span aria-live="polite">{{ message() || (powerTicks() > 0 ? 'POWER UP!' : 'CLASSIC ARCADE GAME') }}</span>
+          <button class="text-button" (click)="togglePause()" [disabled]="state() !== 'playing' && state() !== 'paused'">{{ state() === 'paused' ? 'RESUME' : 'PAUSE' }} <span> / P</span></button>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="instructions">
+          <p class="section-label">THE BASICS <span>↘</span></p>
+          <h2>Big maze.<br><em>Bigger appetite.</em></h2>
+          <p>Eat every pellet to clear the maze, but don't let the ghosts catch you.</p>
+          <div class="divider"></div>
+          <div class="instruction-row"><span class="number">01</span><p>Steer with your <strong>arrow keys</strong> or <strong>W A S D</strong>. Turns are saved until the path opens.</p></div>
+          <div class="instruction-row"><span class="number">02</span><p>Grab a <strong>large pellet</strong> to turn the ghosts blue and eat them for bonus points.</p></div>
+          <div class="instruction-row"><span class="number">03</span><p>You have <strong>three lives</strong>. Clear the maze to start the next level.</p></div>
+        </div>
+        <div class="touch-panel">
+          <div><p class="section-label">ON THE MOVE?</p><p>Use the controls below<br>to steer.</p></div>
+          <div class="dpad" aria-label="Direction controls">
+            @for (button of directionButtons; track button.direction) {
+              <button [class]="button.direction" [attr.aria-label]="'Move ' + button.direction" (click)="turn(button.direction)">{{ button.symbol }}</button>
+            }
+          </div>
+        </div>
+      </aside>
+    </section>
+    <footer><span>MADE FOR PLAYING, NOT SCROLLING.</span><span>GOOD GAMES NEVER GET OLD. © THE ARCADE</span></footer>
+  </div>
+</main>

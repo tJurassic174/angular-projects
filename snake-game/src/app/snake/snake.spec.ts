@@ -1,14 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { App } from './app';
+import { routes } from '../app.routes';
+import { Snake } from './snake';
 
 describe('Snake', () => {
-  let app: App;
+  let app: Snake;
 
   beforeEach(() => {
     vi.useFakeTimers();
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    app = new App();
+    app = TestBed.runInInjectionContext(() => new Snake());
   });
 
   afterEach(() => {
@@ -67,34 +70,40 @@ describe('Snake', () => {
   it.each([
     { head: { x: 4, y: 5 }, blocker: 5 * 18 + 5 },
     { head: { x: 17, y: 5 }, blocker: 5 * 18 },
-  ])('spends a life and respawns when the snake hits a blocker', ({ head, blocker }) => {
-    app.start();
-    app.snake.set([head]);
-    app.blockers.set(new Set([blocker]));
-    vi.advanceTimersByTime(140);
-    expect(app.lives()).toBe(2);
-    expect(app.state()).toBe('playing');
-    expect(app.snake()).toHaveLength(3);
-    expect(app.snake().every(({ x, y }) => !app.blockers().has(y * app.size + x))).toBe(true);
-  });
-
-  it('ends the game after the last life is lost', () => {
+  ])('spends a life, halves the snake and smashes the blocker', ({ head, blocker }) => {
     app.start();
     app.lives.set(1);
+    app.snake.set(Array.from({ length: 6 }, (_, i) => ({ x: head.x - i, y: head.y })));
+    app.blockers.set(new Set([blocker]));
+    vi.advanceTimersByTime(140);
+    expect(app.lives()).toBe(0);
+    expect(app.state()).toBe('playing');
+    expect(app.snake()).toHaveLength(3);
+    expect(app.head()).toBe(blocker);
+    expect(app.blockers().has(blocker)).toBe(false);
+  });
+
+  it('ends the game when hitting a blocker with no lives', () => {
+    app.start();
     app.snake.set([{ x: 4, y: 5 }]);
     app.blockers.set(new Set([5 * app.size + 5]));
-
     vi.advanceTimersByTime(140);
-
-    expect(app.lives()).toBe(0);
     expect(app.state()).toBe('over');
+  });
+
+  it.each([7, 15])('adds a life when the score passes %i', (score) => {
+    app.start();
+    app.score.set(score);
+    app.food.set({ x: 9, y: 8 });
+    vi.advanceTimersByTime(140);
+    expect(app.lives()).toBe(1);
   });
 
   it('resets lives when a new game starts', () => {
     app.start();
     app.lives.set(1);
     app.start();
-    expect(app.lives()).toBe(3);
+    expect(app.lives()).toBe(0);
   });
 
   it('prevents reversing and only accepts one turn per tick', () => {
@@ -154,11 +163,13 @@ describe('Snake', () => {
     expect(app.state()).toBe('playing');
   });
 
-  it('spends a life when wrapping into the body', () => {
+  it('spends only one life when wrapping into the body', () => {
     app.start();
+    app.lives.set(2);
     app.snake.set([{ x: 17, y: 5 }, { x: 0, y: 5 }, { x: 1, y: 5 }]);
-    vi.advanceTimersByTime(140);
-    expect(app.lives()).toBe(2);
+    vi.advanceTimersByTime(2 * 140);
+    expect(app.lives()).toBe(1);
+    expect(app.snake()).toHaveLength(2);
     expect(app.state()).toBe('playing');
   });
 
@@ -170,8 +181,7 @@ describe('Snake', () => {
     app.start();
     app.snake.set([{ x: 2, y: 2 }, { x: 2, y: 3 }, { x: 3, y: 3 }, { x: 3, y: 2 }, { x: 4, y: 2 }]);
     vi.advanceTimersByTime(140);
-    expect(app.lives()).toBe(2);
-    expect(app.state()).toBe('playing');
+    expect(app.state()).toBe('over');
   });
 
   it('wins when the last free cell is eaten', () => {
@@ -194,14 +204,22 @@ describe('Snake interface', () => {
     localStorage.removeItem('snake-dark-mode');
   });
 
+  it('opens the game from the home page', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create('/');
+    harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.game')!.click();
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement!.querySelector('.board')).not.toBeNull();
+  });
+
   it('renders the start screen and starts a game', async () => {
-    await TestBed.configureTestingModule({ imports: [App] }).compileComponents();
-    const fixture = TestBed.createComponent(App);
+    await TestBed.configureTestingModule({ imports: [Snake], providers: [provideRouter([])] }).compileComponents();
+    const fixture = TestBed.createComponent(Snake);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toContain('snake');
-    expect(element.querySelector('.score [role="img"]')?.getAttribute('aria-label')).toBe('Lives: 3');
-    expect(element.querySelectorAll('.life-heart')).toHaveLength(3);
+    expect(element.querySelector('.score [role="img"]')?.getAttribute('aria-label')).    toBe('Lives: 0');
+        expect(element.querySelectorAll('.life-heart')).toHaveLength(0);
     element.querySelector<HTMLButtonElement>('.primary-button')?.click();
     fixture.detectChanges();
     expect(element.querySelector('.overlay')).toBeNull();
@@ -209,30 +227,16 @@ describe('Snake interface', () => {
     fixture.destroy();
   });
 
-  it('toggles dark mode and restores the saved choice', async () => {
-    localStorage.removeItem('snake-dark-mode');
-    await TestBed.configureTestingModule({ imports: [App] }).compileComponents();
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    const element = fixture.nativeElement as HTMLElement;
-    const toggle = element.querySelector<HTMLButtonElement>('.theme-toggle')!;
-    expect(element.querySelector('.page')?.classList.contains('dark-mode')).toBe(false);
-    expect(toggle.getAttribute('aria-pressed')).toBe('false');
-    toggle.click();
-    fixture.detectChanges();
-    expect(element.querySelector('.page')?.classList.contains('dark-mode')).toBe(true);
-    expect(toggle.getAttribute('aria-pressed')).toBe('true');
-    expect(localStorage.getItem('snake-dark-mode')).toBe('true');
-    fixture.destroy();
-
-    const restored = TestBed.createComponent(App);
-    restored.detectChanges();
-    const restoredElement = restored.nativeElement as HTMLElement;
-    expect(restoredElement.querySelector('.page')?.classList.contains('dark-mode')).toBe(true);
-    restoredElement.querySelector<HTMLButtonElement>('.theme-toggle')!.click();
-    restored.detectChanges();
-    expect(restoredElement.querySelector('.page')?.classList.contains('dark-mode')).toBe(false);
-    expect(localStorage.getItem('snake-dark-mode')).toBe('false');
-    restored.destroy();
+  it('keeps every page dark without a theme toggle, even with an old light preference', async () => {
+    localStorage.setItem('snake-dark-mode', 'false');
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create();
+    for (const route of ['/', '/snake', '/frogger', '/pacman']) {
+      await harness.navigateByUrl(route);
+      const element = harness.routeNativeElement as HTMLElement;
+      const page = element.querySelector<HTMLElement>('.page')!;
+      expect(getComputedStyle(page).backgroundColor).toBe('rgb(24, 33, 28)');
+      expect(element.querySelector('.theme-toggle')).toBeNull();
+    }
   });
 });

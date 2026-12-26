@@ -1,0 +1,14 @@
+:host { display: block; }
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; min-height: 340px; align-content: start; }
+.game { overflow: hidden; border: 1px solid #455747; background: #26342a; box-shadow: 0 8px 26px #344c3510; color: #e0ead9; text-decoration: none; }
+.game:hover { border-color: #a9c897; }
+.preview { display: block; position: relative; height: 180px; border: 8px solid #354d37; background: #c4d5a5; }
+.body { position: absolute; left: 22%; top: 35%; width: 36%; height: 40%; border: solid #354e35; border-width: 0 16px 16px 0; }
+.orb { position: absolute; right: 22%; top: 32%; width: 16px; height: 16px; border-radius: 50%; background: #df8558; }
+.preview app-frog-icon { width: 110px; height: 110px; margin: 27px auto; }
+.maze-preview { background: #101a2d; }
+.preview-pacman { position: absolute; width: 82px; height: 82px; left: 23%; top: 39px; border-radius: 50%; background: #f6cf46; clip-path: polygon(0 0, 100% 0, 100% 15%, 50% 50%, 100% 85%, 100% 100%, 0 100%); }
+.preview-pellets { position: absolute; top: 58px; left: 60%; color: #f9d6a5; font-size: 24px; letter-spacing: 8px; }
+.details { display: flex; flex-direction: column; gap: 9px; padding: 20px; font-size: 13px; }
+.details strong { font: 700 27px Georgia, serif; }
+.play { margin-top: 8px; font-size: 10px; font-weight: 800; letter-spacing: .12em; }

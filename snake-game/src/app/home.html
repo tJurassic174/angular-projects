@@ -1,0 +1,50 @@
+<main class="page">
+  <div class="shell">
+    <app-header />
+
+    <section class="intro">
+      <div>
+        <p class="eyebrow">WELCOME TO THE ARCADE</p>
+        <h1>Pick your <em>game.</em></h1>
+        <p class="subtitle">Old favorites, ready when you are.</p>
+      </div>
+    </section>
+
+    <section class="games" aria-label="Games">
+      <a class="game" routerLink="/snake">
+        <span class="preview" aria-hidden="true">
+          <span class="body"></span>
+          <span class="orb"></span>
+        </span>
+        <span class="details">
+          <strong>Snake</strong>
+          <span>Eat, grow, and dodge the bricks.</span>
+          <span class="play">PLAY NOW →</span>
+        </span>
+      </a>
+      <a class="game" routerLink="/frogger">
+        <span class="preview" aria-hidden="true">
+          <app-frog-icon />
+        </span>
+        <span class="details">
+          <strong>Frogger</strong>
+          <span>Dodge traffic and ride the river home.</span>
+          <span class="play">PLAY NOW →</span>
+        </span>
+      </a>
+      <a class="game" routerLink="/pacman">
+        <span class="preview maze-preview" aria-hidden="true">
+          <span class="preview-pacman"></span>
+          <span class="preview-pellets">•••</span>
+        </span>
+        <span class="details">
+          <strong>Pac-Man</strong>
+          <span>Chomp through the maze and dodge ghosts.</span>
+          <span class="play">PLAY NOW →</span>
+        </span>
+      </a>
+    </section>
+
+    <footer><span>MADE FOR PLAYING, NOT SCROLLING.</span><span>GOOD GAMES NEVER GET OLD. © THE ARCADE</span></footer>
+  </div>
+</main>

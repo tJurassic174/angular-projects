@@ -1,6 +1,35 @@
 * { box-sizing: border-box; }
-html { min-width: 320px; background: #f5f3ec; }
-body { margin: 0; color: #202820; font-family: Arial, Helvetica, sans-serif; }
+html { min-width: 320px; background: #18211c; color-scheme: dark; }
+body { margin: 0; color: #e5ebdf; font-family: Arial, Helvetica, sans-serif; }
 button, a { font: inherit; }
 button { cursor: pointer; }
 button:focus-visible, a:focus-visible { outline: 3px solid #e98650; outline-offset: 3px; }
+
+/* Layout shared by the home and game pages */
+.page { min-height: 100vh; padding: 0 32px; background: #18211c; }
+.shell { max-width: 1190px; margin: auto; }
+.topbar { height: 83px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #3c4c3e; }
+.brand { display: flex; gap: 11px; align-items: center; color: #e5ebdf; text-decoration: none; font-size: 13px; font-weight: 900; letter-spacing: .06em; line-height: 1.15; }
+.brand small { display: block; margin-top: 3px; font-size: 8px; letter-spacing: .19em; }
+.brand-mark { width: 35px; height: 35px; display: grid; place-items: center; color: #18291e; background: #8daf79; border-radius: 50%; font: italic 900 23px Georgia, serif; }
+.top-label, .eyebrow, footer { font-weight: 800; letter-spacing: .12em; font-size: 10px; }
+.top-label { color: #adbea9; }
+.status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #86a75b; }
+.intro { display: flex; justify-content: space-between; align-items: end; padding: 61px 0 35px; }
+h1, h2, p { margin: 0; }
+.eyebrow { color: #adbea9; margin: 0 0 17px; }
+.eyebrow span { color: #dc8059; }
+h1 { color: #e5ebdf; font: 700 clamp(46px, 6vw, 75px)/.95 Georgia, serif; letter-spacing: -.055em; }
+h1 em { color: #a9c897; font-weight: 400; }
+.subtitle { margin-top: 17px; color: #adbea9; font: 16px Georgia, serif; }
+footer { display: flex; justify-content: space-between; gap: 15px; padding: 28px 0 40px; color: #adbea9; font-size: 8px; }
+@media (max-width: 760px) {
+  .page { padding: 0 18px; }
+  .topbar { height: 70px; }
+  .top-label { font-size: 8px; }
+  .intro { padding: 44px 0 28px; }
+  footer { flex-direction: column; }
+}
+@media (max-width: 390px) {
+  .top-label { display: none; }
+}

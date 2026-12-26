@@ -1,0 +1,24 @@
+.game-top { height: auto; min-height: 42px; flex-wrap: wrap; }
+.life { color: #e6b83d; }
+.maze { position: relative; display: grid; grid-template: repeat(19, 1fr) / repeat(19, 1fr); aspect-ratio: 1; background: #101a2d; }
+.maze-cell { display: grid; place-items: center; min-width: 0; min-height: 0; }
+.wall { background: #2a57a0; box-shadow: inset 0 0 0 1px #4677c3; }
+.pellet { width: 18%; aspect-ratio: 1; border-radius: 50%; background: #f9d6a5; }
+.power-pellet { width: 48%; box-shadow: 0 0 7px #f9d6a599; }
+.character { position: absolute; width: calc(100% / 19); height: calc(100% / 19); padding: 2px; }
+.player { z-index: 2; }
+.player.up { transform: rotate(-90deg); }
+.player.down { transform: rotate(90deg); }
+.player.left { transform: rotate(180deg); }
+.mouth { display: block; width: 100%; height: 100%; border-radius: 50%; background: #f6cf46; clip-path: polygon(0 0, 100% 0, 100% 15%, 50% 50%, 100% 85%, 100% 100%, 0 100%); animation: chomp .3s steps(2) infinite alternate; }
+@keyframes chomp { to { clip-path: polygon(0 0, 100% 0, 100% 46%, 50% 50%, 100% 54%, 100% 100%, 0 100%); } }
+.ghost { z-index: 3; }
+.ghost::before { content: ''; display: block; width: 100%; height: 100%; border-radius: 48% 48% 8% 8%; background: var(--ghost-color); clip-path: polygon(0 0, 100% 0, 100% 100%, 80% 82%, 60% 100%, 40% 82%, 20% 100%, 0 82%); }
+.ghost-0 { --ghost-color: #ef6c60; }
+.ghost-1 { --ghost-color: #f59db5; }
+.ghost-2 { --ghost-color: #77ced4; }
+.ghost-3 { --ghost-color: #efb374; }
+.ghost.frightened { --ghost-color: #547bd1; }
+.ghost.respawning { opacity: .3; }
+.eyes { position: absolute; top: 28%; left: 18%; width: 64%; height: 25%; background: radial-gradient(ellipse, #263b67 0 20%, #fff 25% 60%, transparent 65%) left / 42% 100% no-repeat, radial-gradient(ellipse, #263b67 0 20%, #fff 25% 60%, transparent 65%) right / 42% 100% no-repeat; }
+@media (prefers-reduced-motion: reduce) { .mouth { animation: none; } }
