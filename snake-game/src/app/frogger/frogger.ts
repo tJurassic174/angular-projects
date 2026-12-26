@@ -1,4 +1,5 @@
 import { Component, HostListener, OnDestroy, computed, signal } from '@angular/core';
+import { FROG_CHARACTER } from '../constants/characters';
 import { DIRECTION_BUTTONS, DIRECTION_KEYS, DIRECTION_VECTORS, Direction } from '../constants/controls';
 import { FrogIcon } from '../frog-icon';
 import { Header } from '../header';
@@ -13,9 +14,8 @@ const MAX_FRAME_MS = 50;
 const HOP_MS = 180;
 const TIME_LIMIT = 300;
 const CAR_COLORS: Record<number, string> = { 8: '#e0674f', 9: '#f0c23b', 10: '#4f9be0', 11: '#b07bd8' };
-const INITIAL_LIVES = 3;
 const HOMES = [0, 3, 6, 9, 12];
-const START = { x: 6, y: 12 };
+const START = { ...FROG_CHARACTER.startPosition };
 // Keyed by row. A dot is empty, anything else is part of a platform or vehicle.
 const LANES: Record<number, Lane> = {
   1: { kind: 'log', pattern: 'XXXX..XXXX...', dir: 1, period: 7 },
@@ -48,9 +48,10 @@ const RUNS = Object.entries(LANES).map(([row, lane]) => ({
 })
 export class Frogger implements OnDestroy {
   readonly Math = Math;
+  readonly character = FROG_CHARACTER;
   readonly directionButtons = DIRECTION_BUTTONS;
   readonly state = signal<GameState>('ready');
-  readonly frog = signal(START);
+  readonly frog = signal<{ x: number; y: number }>(START);
   readonly hopProgress = signal<number | null>(null);
   readonly hopTransform = computed(() => {
     const progress = this.hopProgress();
@@ -59,7 +60,7 @@ export class Frogger implements OnDestroy {
     return `translateY(${(1 - progress) * 100 - lift * 25}%) scale(${1 + lift * 0.12})`;
   });
   readonly homes = signal<Set<number>>(new Set());
-  readonly lives = signal(INITIAL_LIVES);
+  readonly lives = signal<number>(FROG_CHARACTER.initialLives);
   readonly score = signal(0);
   readonly level = signal(1);
   readonly elapsed = signal(0);
@@ -93,14 +94,14 @@ export class Frogger implements OnDestroy {
       });
     }),
   );
-  private furthestRow = START.y;
+  private furthestRow: number = START.y;
   private frame: number | undefined;
   private lastFrame: number | undefined;
 
   start(): void {
     this.stopTimer();
     this.homes.set(new Set());
-    this.lives.set(INITIAL_LIVES);
+    this.lives.set(FROG_CHARACTER.initialLives);
     this.score.set(0);
     this.level.set(1);
     this.elapsed.set(0);

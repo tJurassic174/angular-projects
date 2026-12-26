@@ -10,10 +10,10 @@
       <div class="edition">THE CLASSICS<br><strong>NO. 003</strong></div>
     </section>
 
-    <section class="game-layout" aria-label="Pac-Man game">
+    <section class="game-layout" [attr.aria-label]="character.name + ' game'">
       <div class="game-card">
         <div class="game-top">
-          <div class="game-name">PAC-MAN <span class="game-version">/ LEVEL {{ level() }}</span></div>
+          <div class="game-name">{{ character.name.toUpperCase() }} <span class="game-version">/ LEVEL {{ level() }}</span></div>
           <div class="score">
             <span>SCORE</span><strong aria-live="polite">{{ score() }}</strong>
             <span [attr.aria-label]="'Lives: ' + lives()" role="img">Lives: @for (life of lifeIcons(); track life) { <b class="life">●</b> }</span>
@@ -40,7 +40,7 @@
               <div class="overlay-card">
                 @if (state() === 'ready') {
                   <h2>Ready to chomp?</h2>
-                  <p>Clear the maze and watch out for ghosts.</p>
+                  <p>Clear the maze and watch out for {{ ghostCharacter.name.toLowerCase() }}s.</p>
                   <button class="primary-button" (click)="start()">START GAME <span>→</span></button>
                 } @else if (state() === 'paused') {
                   <h2>Taking a breather.</h2>
@@ -65,11 +65,11 @@
         <div class="instructions">
           <p class="section-label">THE BASICS <span>↘</span></p>
           <h2>Big maze.<br><em>Bigger appetite.</em></h2>
-          <p>Eat every pellet to clear the maze, but don't let the ghosts catch you.</p>
+          <p>Eat every pellet to clear the maze, but don't let the {{ ghostCharacter.name.toLowerCase() }}s catch you.</p>
           <div class="divider"></div>
           <div class="instruction-row"><span class="number">01</span><p>Steer with your <strong>arrow keys</strong> or <strong>W A S D</strong>. Turns are saved until the path opens.</p></div>
-          <div class="instruction-row"><span class="number">02</span><p>Grab a <strong>large pellet</strong> to turn the ghosts blue and eat them for bonus points.</p></div>
-          <div class="instruction-row"><span class="number">03</span><p>You have <strong>three lives</strong>. Clear the maze to start the next level.</p></div>
+          <div class="instruction-row"><span class="number">02</span><p>Grab a <strong>large pellet</strong> to turn the {{ ghostCharacter.name.toLowerCase() }}s blue and eat them for bonus points.</p></div>
+          <div class="instruction-row"><span class="number">03</span><p>You have <strong>{{ character.initialLives }} lives</strong>. Clear the maze to start the next level.</p></div>
         </div>
         <div class="touch-panel">
           <div><p class="section-label">ON THE MOVE?</p><p>Use the controls below<br>to steer.</p></div>

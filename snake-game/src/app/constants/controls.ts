@@ -20,3 +20,26 @@ export const DIRECTION_BUTTONS: readonly { direction: Direction; symbol: string 
   { direction: 'down', symbol: '↓' },
   { direction: 'right', symbol: '→' },
 ];
+
+export type DuelPlayer = 0 | 1;
+export type DuelAction = Extract<Direction, 'left' | 'right'> | 'block' | 'jump' | 'punch' | 'kick';
+
+export const DUEL_KEYS: ReadonlyMap<string, { player: DuelPlayer; action: DuelAction }> = new Map([
+  ['a', { player: 0, action: 'left' }], ['d', { player: 0, action: 'right' }],
+  ['w', { player: 0, action: 'jump' }], ['s', { player: 0, action: 'block' }],
+  ['f', { player: 0, action: 'punch' }], ['g', { player: 0, action: 'kick' }],
+  ['arrowleft', { player: 1, action: 'left' }], ['arrowright', { player: 1, action: 'right' }],
+  ['arrowup', { player: 1, action: 'jump' }], ['arrowdown', { player: 1, action: 'block' }],
+  ['k', { player: 1, action: 'punch' }], ['l', { player: 1, action: 'kick' }],
+]);
+
+export const DUEL_MOUSE_BUTTONS: ReadonlyMap<number, { player: DuelPlayer; action: DuelAction }> = new Map([
+  [0, { player: 0, action: 'punch' }],
+  [2, { player: 0, action: 'block' }],
+]);
+
+export const DUEL_BUTTONS: readonly { action: DuelAction; label: string }[] = [
+  { action: 'left', label: 'Left' }, { action: 'right', label: 'Right' },
+  { action: 'jump', label: 'Jump' }, { action: 'block', label: 'Block' },
+  { action: 'punch', label: 'Punch' }, { action: 'kick', label: 'Kick' },
+];

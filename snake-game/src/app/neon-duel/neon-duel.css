@@ -1,0 +1,100 @@
+.duel-page, .duel-page h1, .duel-page h1 em, .duel-page .eyebrow, .duel-page .subtitle,
+.duel-page .edition, .duel-page .edition strong, .duel-page footer,
+.duel-page .section-label, .duel-page .instructions h2, .duel-page .instructions h2 em,
+.duel-page .instructions > p:not(.section-label), .duel-page .instruction-row,
+.duel-page .instruction-row strong, .duel-page .number, .duel-page .game-bottom,
+.duel-page .text-button, .duel-page .text-button span, .duel-page .overlay h2,
+.duel-page .overlay p { color: #fff; }
+.duel-layout { grid-template-columns: minmax(0, 1.8fr) minmax(250px, .75fr); }
+.duel-hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; padding-bottom: 15px; }
+.health-group { min-width: 0; color: #fff; font-size: 11px; letter-spacing: .08em; }
+.health-group strong { display: block; margin-bottom: 7px; }
+.health-group strong span { font-size: 9px; }
+.opponent-health { text-align: right; }
+.health-track { height: 12px; overflow: hidden; border: 1px solid #fff9; background: #101222; }
+.health { display: block; height: 100%; }
+.opponent-health .health { margin-left: auto; }
+.round-time { min-width: 45px; text-align: center; color: #fff; font: 700 25px Georgia, serif; }
+.duel-frame { border-color: #3c4761; background: #17172a; }
+.arena { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #1d2732; }
+.arena-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fighter { --suit: #d76677; --suit-dark: #793b52; --trim: #f2a0a9; position: absolute; z-index: 1; width: 17%; height: 55%; transform: translateX(-50%); }
+.ember-detail, .vesper-detail { display: none; }
+.fighter.ember .ember-detail { display: block; fill: var(--trim); }
+.fighter.vesper .vesper-detail { display: block; fill: var(--suit-dark); }
+.fighter svg { width: 100%; height: 100%; overflow: visible; }
+.fighter.facing-left svg { transform: scaleX(-1); }
+.fighter-shadow { fill: #10122299; }
+.suit { fill: var(--suit); }
+.suit-dark { fill: var(--suit-dark); }
+.trim { fill: var(--trim); }
+.skin { fill: #e4b893; }
+.helmet { fill: #272d49; }
+.visor { fill: #f3f5ff; }
+.front-arm { transform-origin: 67px 67px; transition: transform 90ms linear; }
+.front-leg { transform-origin: 56px 112px; transition: transform 90ms linear; }
+.fighter.attacking:not(.kicking) .front-arm { transform: rotate(-60deg) translate(5px, -2px); }
+.fighter.kicking .front-leg { transform: rotate(-55deg) translate(5px, -2px); }
+.fighter.blocking .front-arm { transform: rotate(-95deg) translate(-4px, -7px); }
+.fighter.stunned { opacity: .65; }
+.duel-overlay { color: #fff; }
+.duel-button { padding: 12px 15px; border: 1px solid #fff; background: var(--arcade-primary, #26342a); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.duel-button:hover:not(:disabled) { filter: brightness(1.3); }
+.duel-button:disabled { opacity: .5; cursor: default; }
+.selection-card { padding: clamp(20px, 4vw, 40px); background: var(--arcade-primary, #26342a); color: #fff; }
+.selection-card h2 { margin: 14px 0 8px; color: #fff; font: 700 clamp(28px, 4vw, 40px) Georgia, serif; }
+.selection-card > p, .selection-controls > p, .selection-group p { color: #fff; font-size: 13px; line-height: 1.5; }
+.selection-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr); gap: 30px; align-items: start; }
+.selection-preview { min-height: 320px; margin-top: 24px; padding: 20px; border: 1px solid #ffffff55; background: #182326; color: #fff; }
+.preview-placeholder { margin-top: 20px; color: #fff; font-size: 13px; line-height: 1.5; }
+.preview-fighters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 20px; }
+.fighter-preview { min-width: 0; text-align: center; }
+.preview-stage { display: flex; align-items: center; justify-content: center; height: 220px; }
+.selection-preview .preview-fighter { position: static; width: min(100%, 120px); height: 200px; transform: none; }
+.fighter-preview strong, .fighter-preview span { display: block; color: #fff; }
+.fighter-preview span { margin-top: 5px; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.fighter-backstory { max-width: 32ch; margin: 12px auto 0; color: #fff; font-size: 13px; line-height: 1.5; text-align: left; }
+.selection-group { margin-top: 24px; }
+.selection-group h3 { margin: 0 0 10px; color: #fff; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.selection-group p { margin-bottom: 10px; }
+.selection-options { display: flex; flex-wrap: wrap; gap: 10px; }
+.selection-options .duel-button.selected, .character-choice.selected { outline: 3px solid #fff; outline-offset: 2px; }
+.character-choice { display: flex; align-items: center; gap: 12px; min-width: 150px; padding: 12px; border: 1px solid #fff9; background: #202b2a; color: #fff; text-align: left; }
+.character-choice:hover:not(:disabled) { background: #495c59; }
+.character-choice:disabled { opacity: .45; cursor: default; }
+.character-mark { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #fff9; background: #793b52; color: #fff; font: 700 22px Georgia, serif; }
+.selection-card .selection-opponent, .selection-card .selection-error { margin-top: 20px; }
+.start-duel { margin-top: 24px; }
+.mode-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.duel-overlay > .duel-button { margin-top: 18px; }
+.touch-controls { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
+.control-set { flex: 1 1 300px; padding: 18px; background: var(--arcade-primary, #26342a); }
+.control-set p { margin-bottom: 12px; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.control-set button { min-width: 58px; min-height: 44px; margin: 3px; padding: 8px; border: 1px solid #fff9; background: #202b2a; color: #fff; font-size: 12px; touch-action: none; user-select: none; }
+.control-set button:hover:not(:disabled), .control-set button:active:not(:disabled) { background: #495c59; }
+.control-set button:disabled { opacity: .6; }
+.duel-page.is-playing .shell { position: fixed; z-index: 100; inset: 0; display: flex; flex-direction: column; gap: 6px; max-width: none; padding: 8px; background: var(--arcade-background, #18211c); }
+.duel-page.is-playing app-header, .duel-page.is-playing .intro, .duel-page.is-playing .sidebar, .duel-page.is-playing footer { display: none; }
+.duel-page.is-playing .duel-layout { display: flex; flex: 1 1 0; min-height: 0; }
+.duel-page.is-playing .game-card { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0; padding: 8px; }
+.duel-page.is-playing .duel-hud { flex: 0 0 auto; padding-bottom: 6px; }
+.duel-page.is-playing .duel-frame { display: flex; flex: 1 1 0; justify-content: center; align-items: center; min-height: 0; overflow: hidden; }
+.duel-page.is-playing .arena { width: auto; height: 100%; max-width: 100%; min-height: 0; aspect-ratio: 16 / 9; touch-action: none; }
+.duel-page.is-playing .game-bottom { flex: 0 0 auto; height: 32px; padding: 4px 3px 0; }
+.duel-page.is-playing .touch-controls { flex: 0 1 auto; gap: 4px; max-height: 30%; margin: 0; overflow: auto; }
+.duel-page.is-playing .control-set { flex: 1 1 0; min-width: 0; padding: 6px; }
+.duel-page.is-playing .control-set p { margin-bottom: 3px; }
+.duel-page.is-playing .control-set button { min-width: 50px; min-height: 38px; margin: 2px; padding: 4px; }
+@media (max-width: 760px) {
+  .selection-layout { grid-template-columns: 1fr; gap: 0; }
+  .selection-preview { min-height: 0; }
+  .duel-layout { grid-template-columns: 1fr; }
+  .arena { min-height: 210px; }
+  .duel-hud { gap: 6px; }
+  .health-group { font-size: 9px; }
+  .health-group strong span { font-size: 8px; }
+  .round-time { min-width: 34px; font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .front-arm, .front-leg { transition: none; }
+}

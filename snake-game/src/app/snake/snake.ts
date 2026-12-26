@@ -1,4 +1,5 @@
 import { Component, HostListener, OnDestroy, computed, signal } from '@angular/core';
+import { SNAKE_CHARACTER } from '../constants/characters';
 import { DIRECTION_BUTTONS, DIRECTION_KEYS, DIRECTION_VECTORS, Direction } from '../constants/controls';
 import { Header } from '../header';
 
@@ -7,8 +8,6 @@ type Point = { x: number; y: number };
 
 const SIZE = 18;
 const BLOCKER_COUNT = 3;
-const POINTS_PER_LIFE = 8;
-const TICK_MS = 140;
 
 @Component({
   selector: 'app-snake',
@@ -18,6 +17,7 @@ const TICK_MS = 140;
 })
 export class Snake implements OnDestroy {
   readonly size = SIZE;
+  readonly character = SNAKE_CHARACTER;
   readonly directionButtons = DIRECTION_BUTTONS;
   readonly cells = Array.from({ length: SIZE * SIZE }, (_, index) => index);
   readonly snake = signal<Point[]>(this.initialSnake());
@@ -25,13 +25,13 @@ export class Snake implements OnDestroy {
   readonly blockers = signal<Set<number>>(new Set());
   readonly state = signal<GameState>('ready');
   readonly score = signal(0);
-  readonly lives = signal(0);
+  readonly lives = signal<number>(SNAKE_CHARACTER.initialLives);
   readonly lifeIcons = computed(() => Array.from({ length: this.lives() }, (_, index) => index));
   readonly occupied = computed(() => new Set(this.snake().map(({ x, y }) => y * SIZE + x)));
   readonly head = computed(() => this.snake()[0].y * SIZE + this.snake()[0].x);
   readonly foodCell = computed(() => this.food().y * SIZE + this.food().x);
-  private direction: Direction = 'right';
-  private nextDirection: Direction = 'right';
+  private direction: Direction = SNAKE_CHARACTER.initialDirection;
+  private nextDirection: Direction = SNAKE_CHARACTER.initialDirection;
   private turnQueued = false;
   private timer: ReturnType<typeof setInterval> | undefined;
 
@@ -39,7 +39,11 @@ export class Snake implements OnDestroy {
     this.stopTimer();
     this.snake.set(this.initialSnake());
     this.food.set({ x: 13, y: 8 });
-    const unavailable = new Set([...this.occupied(), this.foodCell(), this.head() + 1]);
+    const head = this.snake()[0];
+    const initialVector = DIRECTION_VECTORS[SNAKE_CHARACTER.initialDirection];
+    const nextX = (head.x + initialVector.x + SIZE) % SIZE;
+    const nextY = (head.y + initialVector.y + SIZE) % SIZE;
+    const unavailable = new Set([...this.occupied(), this.foodCell(), nextY * SIZE + nextX]);
     const available = this.cells.filter((cell) => !unavailable.has(cell));
     const blockers = new Set<number>();
     for (let i = 0; i < BLOCKER_COUNT; i++) {
@@ -48,12 +52,12 @@ export class Snake implements OnDestroy {
     }
     this.blockers.set(blockers);
     this.score.set(0);
-    this.lives.set(0);
-    this.direction = 'right';
-    this.nextDirection = 'right';
+    this.lives.set(SNAKE_CHARACTER.initialLives);
+    this.direction = SNAKE_CHARACTER.initialDirection;
+    this.nextDirection = SNAKE_CHARACTER.initialDirection;
     this.turnQueued = false;
     this.state.set('playing');
-    this.timer = setInterval(() => this.tick(), TICK_MS);
+    this.timer = setInterval(() => this.tick(), SNAKE_CHARACTER.moveIntervalMs);
   }
 
   togglePause(): void {
@@ -62,7 +66,7 @@ export class Snake implements OnDestroy {
       this.state.set('paused');
     } else if (this.state() === 'paused') {
       this.state.set('playing');
-      this.timer = setInterval(() => this.tick(), TICK_MS);
+      this.timer = setInterval(() => this.tick(), SNAKE_CHARACTER.moveIntervalMs);
     }
   }
 
@@ -122,7 +126,7 @@ export class Snake implements OnDestroy {
     this.snake.set(updated);
     if (eating) {
       this.score.update((score) => score + 1);
-      if (this.score() % POINTS_PER_LIFE === 0) {
+      if (this.score() % SNAKE_CHARACTER.pointsPerLife === 0) {
         this.lives.update((lives) => lives + 1);
       }
       if (this.score() % 10 === 0) {
@@ -155,7 +159,7 @@ export class Snake implements OnDestroy {
   }
 
   private initialSnake(): Point[] {
-    return [{ x: 8, y: 8 }, { x: 7, y: 8 }, { x: 6, y: 8 }];
+    return SNAKE_CHARACTER.initialBody.map((part) => ({ ...part }));
   }
 
   private stopTimer(): void {

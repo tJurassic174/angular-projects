@@ -1,0 +1,276 @@
+<main #page class="page duel-page" [class.is-playing]="state() === 'playing'" [style.min-height.px]="state() === 'playing' && pageHeight ? pageHeight : null">
+  <div class="shell">
+    <app-header />
+    <section class="intro">
+      <div>
+        <p class="eyebrow">04 &nbsp; / &nbsp; THE MONASTERY ARENA</p>
+        <h1>Enter the <em>duel.</em></h1>
+        <p class="subtitle">Two rivals. One ancient courtyard.</p>
+      </div>
+      <div class="edition">THE ARCADE<br><strong>NO. 004</strong></div>
+    </section>
+
+    <ng-template #fighterArtwork>
+      <svg viewBox="0 0 100 180" aria-hidden="true">
+        <path class="fighter-shadow" d="M12 173 Q50 164 88 173 Q50 180 12 173Z" />
+        <g class="back-leg"><path class="suit-dark" d="M33 112 L48 113 L43 150 L30 166 L17 163 L27 144Z" /></g>
+        <g class="front-leg"><path class="suit-dark" d="M49 111 L65 110 L69 143 L82 158 L72 168 L55 150Z" /></g>
+        <path class="vesper-detail" d="M31 49 Q25 27 33 16 Q51 -1 69 16 Q77 28 70 50 L64 44 L38 44Z" />
+        <path class="suit" d="M29 56 Q47 46 66 56 L72 105 Q54 120 31 109Z" />
+        <path class="trim" d="M34 89 L69 83 L70 96 L34 102Z" />
+        <path class="ember-detail" d="M32 53 Q51 47 68 53 L66 61 Q52 57 42 60 L29 75 L25 67 L33 59Z" />
+        <path class="suit-dark" d="M29 61 Q20 61 19 72 L14 96 L26 101 L37 75Z" />
+        <path class="skin" d="M14 92 L26 96 L25 108 L12 107Z" />
+        <g class="front-arm">
+          <path class="suit" d="M60 62 Q71 56 77 69 L84 88 L73 94 L61 78Z" />
+          <path class="skin" d="M74 89 L85 84 L91 95 L80 101Z" />
+        </g>
+        <path class="skin" d="M36 31 Q36 12 51 12 Q67 12 67 31 L64 44 Q52 54 40 44Z" />
+        <path class="helmet" d="M35 28 Q37 8 52 8 Q68 8 68 28 L63 25 L60 19 L44 22 L41 29Z" />
+        <path class="visor" d="M47 29 L64 27 L62 34 L48 35Z" />
+      </svg>
+    </ng-template>
+
+    @if (state() === 'select') {
+      <section class="selection-card" aria-labelledby="selection-title">
+        <p class="section-label">NEON DUEL / FIGHTER SELECT</p>
+        <h2 id="selection-title">Choose your character.</h2>
+        <p>Choose your mode and fighters before entering the monastery.</p>
+        <div class="selection-layout">
+        <div class="selection-controls">
+        <div class="selection-group" role="group" aria-label="Game mode">
+          <h3>Game mode</h3>
+          <div class="selection-options">
+            <button type="button" class="duel-button" [class.selected]="mode() === 'cpu'"
+              [attr.aria-pressed]="mode() === 'cpu'" (click)="selectMode('cpu')">VS COMPUTER</button>
+            <button type="button" class="duel-button" [class.selected]="mode() === 'two-player'"
+              [attr.aria-pressed]="mode() === 'two-player'" (click)="selectMode('two-player')">2 PLAYERS</button>
+          </div>
+        </div>
+        <div class="selection-group" role="group" aria-label="Player 1 character">
+          <h3>Player 1</h3>
+          <div class="selection-options">
+            @for (character of availableCharacters; track character.id) {
+              <button type="button" class="character-choice" [class.selected]="selections()[0]?.id === character.id"
+                [attr.aria-label]="'Player 1 ' + character.name" [attr.aria-pressed]="selections()[0]?.id === character.id"
+                (click)="selectCharacter(0, character)">
+                <span class="character-mark" [style.background]="character.suitDark" aria-hidden="true">{{ character.name[0] }}</span>
+                <strong>{{ character.name }}</strong>
+              </button>
+            }
+          </div>
+        </div>
+        @if (mode() === 'two-player') {
+          <div class="selection-group" role="group" aria-label="Player 2 character">
+            <h3>Player 2</h3>
+            <p>Choose a different fighter from player 1.</p>
+            <div class="selection-options">
+              @for (character of availableCharacters; track character.id) {
+                <button type="button" class="character-choice" [class.selected]="selections()[1]?.id === character.id"
+                  [disabled]="!selections()[0] || selections()[0]?.id === character.id"
+                  [attr.aria-label]="'Player 2 ' + character.name" [attr.aria-pressed]="selections()[1]?.id === character.id"
+                  (click)="selectCharacter(1, character)">
+                  <span class="character-mark" [style.background]="character.suitDark" aria-hidden="true">{{ character.name[0] }}</span>
+                  <strong>{{ character.name }}</strong>
+                </button>
+              }
+            </div>
+          </div>
+        } @else {
+          <p class="selection-opponent">The computer will choose a random opponent when the duel starts.</p>
+        }
+        @if (selectionError()) {
+          <p class="selection-error" role="alert">{{ selectionError() }}</p>
+        }
+        <button type="button" class="duel-button start-duel" [disabled]="!selections()[0] || (mode() === 'two-player' && !selections()[1])"
+          (click)="start()">START DUEL</button>
+        </div>
+        <aside class="selection-preview" aria-label="Selected fighter preview" aria-live="polite">
+          <p class="section-label">FIGHTER PREVIEW</p>
+          @if (selections()[0]) {
+            <div class="preview-fighters">
+              @for (character of selections(); track $index) {
+                @if (character && ($index === 0 || mode() === 'two-player')) {
+                  <div class="fighter-preview">
+                    <div class="preview-stage">
+                      <div class="fighter preview-fighter" [class]="character.id" [class.facing-left]="$index === 1"
+                        [style.--suit]="character.suit" [style.--suit-dark]="character.suitDark" [style.--trim]="character.trim">
+                        <ng-container [ngTemplateOutlet]="fighterArtwork" />
+                      </div>
+                    </div>
+                    <strong>{{ character.name }}</strong>
+                    <span>PLAYER {{ $index + 1 }}</span>
+                    <p class="fighter-backstory">{{ character.backstory }}</p>
+                  </div>
+                }
+              }
+            </div>
+          } @else {
+            <p class="preview-placeholder">Select a fighter to see them here.</p>
+          }
+        </aside>
+        </div>
+      </section>
+    } @else {
+    <section class="game-layout duel-layout" aria-label="Neon Duel game">
+      <div class="game-card">
+        <div class="duel-hud">
+          <div class="health-group">
+            <strong>{{ characters()[0].name.toUpperCase() }} <span> / PLAYER 1</span></strong>
+            <div class="health-track" role="progressbar" [attr.aria-label]="characters()[0].name + ' health'" aria-valuemin="0" [attr.aria-valuemax]="characterStats.maxHealth" [attr.aria-valuenow]="fighters()[0].health">
+              <span class="health" [style.background]="characters()[0].healthColor" [style.width.%]="fighters()[0].health * 100 / characterStats.maxHealth"></span>
+            </div>
+          </div>
+          <div class="round-time" aria-label="Seconds remaining">{{ Math.ceil(timeLeft()) }}</div>
+          <div class="health-group opponent-health">
+            <strong>{{ characters()[1].name.toUpperCase() }} <span> / {{ mode() === 'cpu' ? 'CPU' : 'PLAYER 2' }}</span></strong>
+            <div class="health-track" role="progressbar" [attr.aria-label]="characters()[1].name + ' health'" aria-valuemin="0" [attr.aria-valuemax]="characterStats.maxHealth" [attr.aria-valuenow]="fighters()[1].health">
+              <span class="health" [style.background]="characters()[1].healthColor" [style.width.%]="fighters()[1].health * 100 / characterStats.maxHealth"></span>
+            </div>
+          </div>
+        </div>
+        <div class="screen-frame duel-frame" (mousedown)="onArenaMouseDown($event)" (contextmenu)="onArenaContextMenu($event)">
+          <div #arena class="arena" role="img" tabindex="-1" [attr.aria-label]="'Ancient monastery courtyard. ' + characters()[0].name + ' health ' + fighters()[0].health + ', ' + characters()[1].name + ' health ' + fighters()[1].health + '. ' + state()">
+            <svg class="arena-art" viewBox="0 0 960 540" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="monastery-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#111827" />
+                  <stop offset="1" stop-color="#44485a" />
+                </linearGradient>
+                <linearGradient id="monastery-stone-floor" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#77796f" />
+                  <stop offset="1" stop-color="#393e3b" />
+                </linearGradient>
+                <pattern id="monastery-brick" width="72" height="38" patternUnits="userSpaceOnUse">
+                  <path d="M0 0 H72 M0 19 H72 M18 0 V19 M56 0 V19 M0 19 V38 M36 19 V38 M72 19 V38" fill="none" stroke="#1b2529" stroke-width="2" opacity=".65" />
+                  <path d="M2 3 H15 M22 3 H43 M59 3 H68 M4 22 H26 M40 22 H60" fill="none" stroke="#a2a094" stroke-width="1" opacity=".25" />
+                  <path d="M28 11 l5 -2 4 2 M61 30 l-5 2 -3 -1 M9 31 l4 -2 3 1" fill="none" stroke="#161e21" stroke-width="1.5" opacity=".55" />
+                </pattern>
+              </defs>
+              <rect width="960" height="540" fill="url(#monastery-sky)" />
+              <circle cx="783" cy="93" r="44" fill="#d9d4c3" opacity=".8" />
+              <path d="M0 315 L155 161 239 253 346 150 489 297 610 174 730 285 823 168 960 291 V475 H0Z" fill="#252e3d" />
+              <path d="M0 360 L145 245 256 320 384 218 519 346 666 236 782 315 886 220 960 286 V475 H0Z" fill="#1d2732" />
+
+              <path d="M140 255 H820 V475 H140Z" fill="#394047" />
+              <path d="M140 255 H820 V475 H140Z" fill="url(#monastery-brick)" />
+              <path d="M119 263 L208 185 H752 L841 263Z" fill="#202830" />
+              <path d="M144 253 L218 196 H742 L816 253" fill="none" stroke="#687079" stroke-width="8" />
+              <path d="M182 242 H778 M204 224 H756 M225 208 H735 M232 196 l-14 15 M288 196 l-12 15 M344 196 l-10 15 M400 196 l-7 15 M560 196 l7 15 M616 196 l10 15 M672 196 l12 15 M728 196 l14 15" fill="none" stroke="#82908b" stroke-width="2" opacity=".3" />
+              <path d="M202 184 V105 L254 59 306 105 V210Z" fill="#465058" />
+              <path d="M202 184 V105 L254 59 306 105 V210Z" fill="url(#monastery-brick)" />
+              <path d="M185 109 L254 47 323 109Z" fill="#242c35" />
+              <path d="M197 110 L254 59 311 110" fill="none" stroke="#7b7f7d" stroke-width="7" />
+              <path d="M232 154 V133 Q254 106 276 133 V154Z" fill="#181f28" />
+              <path d="M244 151 V137 Q254 123 264 137 V151Z" fill="#a88c62" />
+              <path d="M220 174 H288 M215 185 H293" fill="none" stroke="#7c817e" stroke-width="5" />
+
+              <path d="M321 475 V245 L480 120 639 245 V475Z" fill="#4a5051" />
+              <path d="M321 475 V245 L480 120 639 245 V475Z" fill="url(#monastery-brick)" />
+              <path d="M352 278 l12 8 -4 10 11 8 -3 13 10 5 M594 260 l-9 12 5 10 -11 8 3 13 M347 393 l10 6 -4 9 10 8 -3 10 M612 354 l-12 8 4 9 -9 7 3 12 M221 113 l7 7 -3 8 M287 165 l-8 7 3 8" fill="none" stroke="#20292b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8" />
+              <path d="M355 279 l7 5 M596 261 l-7 10 M350 394 l6 4 M614 355 l-8 5" fill="none" stroke="#a4a094" stroke-width="1" opacity=".5" />
+              <path d="M329 450 q18 -10 35 -2 t35 -2 M558 452 q18 -12 35 -5 t38 -4 M143 457 q25 -8 48 -3 t45 -3 M729 453 q24 -9 48 -2 t43 -5" fill="none" stroke="#596f55" stroke-width="6" stroke-linecap="round" opacity=".65" />
+              <path d="M302 249 L480 108 658 249" fill="none" stroke="#252b30" stroke-width="20" />
+              <path d="M311 245 L480 119 649 245" fill="none" stroke="#85877e" stroke-width="6" />
+              <circle cx="480" cy="201" r="24" fill="#202931" stroke="#85877e" stroke-width="7" />
+              <path d="M480 180 V222 M459 201 H501" stroke="#85877e" stroke-width="4" />
+              <path d="M421 475 V338 Q480 258 539 338 V475Z" fill="#1b2429" stroke="#92938a" stroke-width="11" />
+              <path d="M440 475 V345 Q480 291 520 345 V475Z" fill="#735f49" />
+              <path d="M480 309 V475 M447 361 H513 M447 408 H513" stroke="#302d29" stroke-width="5" />
+              <circle cx="466" cy="404" r="4" fill="#c6a878" />
+              <circle cx="494" cy="404" r="4" fill="#c6a878" />
+
+              <path d="M155 475 V310 Q189 257 223 310 V475 M237 475 V310 Q270 257 303 310 V475 M657 475 V310 Q690 257 723 310 V475 M737 475 V310 Q770 257 803 310 V475" fill="#202b30" stroke="#85887e" stroke-width="8" />
+              <path d="M174 358 V316 Q189 290 204 316 V358 M256 358 V316 Q270 290 284 316 V358 M676 358 V316 Q690 290 704 316 V358 M756 358 V316 Q770 290 784 316 V358" fill="#b69563" opacity=".55" />
+              <path d="M148 392 H312 M648 392 H812 M148 444 H312 M648 444 H812" stroke="#717873" stroke-width="4" opacity=".65" />
+              <path d="M311 271 H650 M311 283 H650 M312 430 H416 M544 430 H648" stroke="#737973" stroke-width="5" opacity=".6" />
+              <path d="M0 456 Q125 451 250 457 T480 455 T710 458 T960 454 V480 H0Z" fill="#313b34" />
+              <path d="M0 470 Q135 466 255 472 T480 469 T715 474 T960 468 V540 H0Z" fill="url(#monastery-stone-floor)" />
+              <g fill="#b0ad9c" opacity=".18">
+                <path d="M3 473 l53 -2 -5 15 -48 1Z M128 472 l66 -1 -3 16 -67 -1Z M263 473 l61 -1 3 15 -65 1Z M399 472 l57 -2 2 17 -61 -1Z M553 472 l64 0 4 15 -68 -1Z M711 474 l63 -2 7 16 -68 -1Z M859 472 l61 -2 8 17 -63 1Z" />
+                <path d="M38 492 l72 -1 -5 16 -75 1Z M178 492 l72 -1 -2 18 -74 -1Z M335 491 l76 1 1 17 -79 -1Z M488 492 l77 -1 3 17 -78 1Z M646 492 l78 -1 5 17 -81 1Z M813 491 l75 0 8 18 -79 -1Z" />
+                <path d="M0 513 l71 -1 -13 26 H0Z M151 512 l83 1 -7 25 h-85Z M327 513 l85 -1 -3 26 h-87Z M509 513 l86 -1 4 26 h-88Z M693 513 l89 -1 9 26 h-91Z M879 513 l81 -1 v26 h-71Z" />
+              </g>
+              <path d="M0 488 Q120 485 240 489 T480 488 T720 490 T960 487 M0 510 Q120 507 240 511 T480 509 T720 512 T960 509 M56 471 l-5 16 M124 471 l-2 16 M194 471 l-3 17 M263 472 l-2 16 M324 472 l3 15 M397 471 l-1 16 M456 470 l2 17 M532 471 l1 16 M617 472 l4 15 M711 473 l2 16 M774 472 l7 16 M859 472 l6 16 M920 470 l8 17 M38 488 l-8 21 M110 487 l-5 21 M178 488 l-4 21 M250 489 l-2 21 M333 488 l-1 21 M411 488 l1 21 M488 488 l2 22 M565 488 l3 21 M646 489 l2 21 M724 490 l5 20 M813 488 l5 21 M888 487 l8 22 M71 509 l-13 31 M151 509 l-9 31 M234 510 l-7 30 M327 510 l-5 30 M412 509 l-3 31 M509 510 l2 30 M595 509 l4 31 M693 510 l7 30 M782 511 l9 29 M879 509 l10 31" fill="none" stroke="#252d2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8" />
+              <path d="M6 492 l19 -1 M60 514 l28 -1 M132 475 l18 -1 M198 494 l24 -1 M263 514 l29 -1 M342 475 l17 -1 M421 494 l23 -1 M465 514 l27 -1 M559 475 l18 -1 M578 494 l25 -1 M659 515 l29 -1 M722 476 l18 -1 M745 494 l24 -1 M829 514 l29 -1 M866 475 l17 -1 M916 493 l23 -1" fill="none" stroke="#d0cbbb" stroke-width="1.5" stroke-linecap="round" opacity=".32" />
+              <path d="M89 519 l9 4 -4 5 11 4 M286 496 l8 3 -3 4 8 3 M385 522 l-8 4 4 4 -7 5 M547 495 l-8 4 4 3 -7 3 M672 523 l9 4 -3 5 8 4 M846 496 l-8 3 3 4 -9 3" fill="none" stroke="#272d2a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".65" />
+              <path d="M56 488 l8 -1 M191 489 l9 0 M332 509 l10 1 M458 488 l8 -1 M621 488 l9 1 M729 511 l10 0 M865 489 l8 -1" fill="none" stroke="#667957" stroke-width="3" stroke-linecap="round" opacity=".7" />
+            </svg>
+            @for (fighter of fighters(); track $index) {
+              <div class="fighter" [class]="characters()[$index].id" [class.facing-left]="fighter.facing === 'left'"
+                [class.attacking]="fighter.attack !== null" [class.kicking]="fighter.attack?.kind === 'kick'"
+                [class.blocking]="fighter.blocking" [class.stunned]="fighter.stun > 0"
+                [style.--suit]="characters()[$index].suit" [style.--suit-dark]="characters()[$index].suitDark"
+                [style.--trim]="characters()[$index].trim"
+                [style.left.%]="fighter.x" [style.bottom.%]="12 + fighter.y">
+                <ng-container [ngTemplateOutlet]="fighterArtwork" />
+              </div>
+            }
+          </div>
+          @if (state() !== 'playing') {
+            <div class="overlay">
+              <div class="overlay-card duel-overlay">
+                @if (state() === 'paused') {
+                  <h2>Round paused.</h2>
+                  <p>Your duel will be right here.</p>
+                  <button type="button" class="duel-button" (click)="togglePause()">RESUME</button>
+                } @else {
+                  <h2>{{ result() }}</h2>
+                  <p>Play another round or choose different fighters.</p>
+                  <div class="mode-buttons">
+                    <button type="button" class="duel-button" (click)="start()">REMATCH</button>
+                    <button type="button" class="duel-button" (click)="chooseFighters()">CHOOSE FIGHTERS</button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        <div class="game-bottom">
+          <span aria-live="polite">{{ state() === 'over' ? result() : mode() === 'cpu' ? 'PLAYER VS COMPUTER' : 'TWO PLAYERS' }}</span>
+          <button type="button" class="text-button" (click)="togglePause()" [disabled]="state() !== 'playing' && state() !== 'paused'">
+            {{ state() === 'paused' ? 'RESUME' : 'PAUSE' }} <span> / P</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="instructions duel-instructions">
+          <p class="section-label">THE BASICS <span>↘</span></p>
+          <h2>Make your<br><em>move.</em></h2>
+          <p>Land hits, block attacks, and finish the round with more health than your opponent.</p>
+          <div class="divider"></div>
+          <div class="instruction-row"><span class="number">01</span><p><strong>{{ characters()[0].name.toUpperCase() }}:</strong> A / D move, W jump, S block, F punch, G kick.</p></div>
+          <div class="instruction-row"><span class="number">02</span><p><strong>{{ characters()[1].name.toUpperCase() }}:</strong> Arrow keys move, jump and block; K punches and L kicks.</p></div>
+          <div class="instruction-row"><span class="number">03</span><p>Hold block to reduce damage. P pauses. Highest health wins when time runs out.</p></div>
+          <div class="instruction-row"><span class="number">04</span><p>On the game screen, left-click to punch or hold right-click to block for player 1.</p></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="touch-controls" aria-label="On-screen fighting controls">
+      <div class="control-set">
+        <p>{{ characters()[0].name.toUpperCase() }} / PLAYER 1</p>
+        @for (button of controlButtons; track button.action) {
+          <button type="button" [attr.aria-label]="characters()[0].name + ' ' + button.label" [disabled]="state() !== 'playing'"
+            (pointerdown)="pointerDown(0, button.action, $event)" (pointerup)="pointerUp(0, button.action)"
+            (pointercancel)="pointerUp(0, button.action)" (lostpointercapture)="pointerUp(0, button.action)"
+            (keydown)="controlKey(0, button.action, $event, true)" (keyup)="controlKey(0, button.action, $event, false)">{{ button.label }}</button>
+        }
+      </div>
+      @if (mode() === 'two-player') {
+        <div class="control-set">
+          <p>{{ characters()[1].name.toUpperCase() }} / PLAYER 2</p>
+          @for (button of controlButtons; track button.action) {
+            <button type="button" [attr.aria-label]="characters()[1].name + ' ' + button.label" [disabled]="state() !== 'playing'"
+              (pointerdown)="pointerDown(1, button.action, $event)" (pointerup)="pointerUp(1, button.action)"
+              (pointercancel)="pointerUp(1, button.action)" (lostpointercapture)="pointerUp(1, button.action)"
+              (keydown)="controlKey(1, button.action, $event, true)" (keyup)="controlKey(1, button.action, $event, false)">{{ button.label }}</button>
+          }
+        </div>
+      }
+    </section>
+    }
+    <footer><span>MADE FOR PLAYING, NOT SCROLLING.</span><span>GOOD GAMES NEVER GET OLD. © THE ARCADE</span></footer>
+  </div>
+</main>

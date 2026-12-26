@@ -31,6 +31,10 @@ Forward hops are animated; the game respects your device's reduced-motion settin
 
 Pick Pac-Man on the home page (or go to `/pacman`). Steer with the arrow keys, WASD, or the on-screen arrows; P pauses. Eat every pellet to clear the maze. Large pellets temporarily let you eat ghosts for bonus points. You have three lives, and clearing the maze starts a new level.
 
-Shared directional keys, movement vectors, and on-screen button definitions are exported from `src/app/constants/controls.ts` for use by all games. Each game keeps its own movement rules.
+## Neon Duel
+
+Pick Neon Duel on the home page (or go to `/neon-duel`), then choose the computer or two-player mode and select Rook, Flux, Ember, or Vesper. Selected fighters and their backstories appear in the preview panel. In two-player mode, each player chooses a different fighter; in single-player mode, the computer randomly chooses one of the other fighters for each duel, including rematches. Start the duel to enter the moonlit monastery courtyard. The game screen expands and page scrolling is disabled during play; pausing restores the page. Player 1 uses A/D to move, W to jump, S to block, F to punch, and G to kick. On the game screen, player 1 can also left-click to punch or hold right-click to block. Player 2 uses the arrow keys to move, jump, and block, K to punch, and L to kick. Fighters face the direction they move. Hold block to reduce damage. On-screen controls are available for both players. P pauses the round; the fighter with more health when time expires wins. After a round, choose a rematch or select different fighters.
+
+Directional keys, movement vectors, and on-screen button definitions are exported from `src/app/constants/controls.ts`, along with Neon Duel's two-player and action controls. Character names, starting values, and gameplay stats are in `src/app/constants/characters.ts`. Each game keeps its own gameplay rules and visuals.
 
 Run `npm test` for the tests and `npm run build` for a production build.

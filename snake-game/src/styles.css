@@ -1,5 +1,6 @@
 * { box-sizing: border-box; }
 html { min-width: 320px; background: var(--arcade-background, #18211c); color-scheme: dark; }
+html.duel-scroll-locked, body.duel-scroll-locked { overflow: hidden; overscroll-behavior: none; }
 body { margin: 0; color: #e5ebdf; font-family: Arial, Helvetica, sans-serif; }
 button, a { font: inherit; }
 button { cursor: pointer; }
