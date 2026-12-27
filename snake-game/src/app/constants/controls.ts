@@ -24,9 +24,11 @@ export const DIRECTION_BUTTONS: readonly { direction: Direction; symbol: string 
 export type DuelPlayer = 0 | 1;
 export type DuelAction = Extract<Direction, 'left' | 'right'> | 'block' | 'jump' | 'punch' | 'kick';
 
+export const DUEL_ABILITY_KEYS = ['q', 'w', 'e', 'r', 't'] as const;
+
 export const DUEL_KEYS: ReadonlyMap<string, { player: DuelPlayer; action: DuelAction }> = new Map([
   ['a', { player: 0, action: 'left' }], ['d', { player: 0, action: 'right' }],
-  ['w', { player: 0, action: 'jump' }], ['s', { player: 0, action: 'block' }],
+  [' ', { player: 0, action: 'jump' }], ['s', { player: 0, action: 'block' }],
   ['f', { player: 0, action: 'punch' }], ['g', { player: 0, action: 'kick' }],
   ['arrowleft', { player: 1, action: 'left' }], ['arrowright', { player: 1, action: 'right' }],
   ['arrowup', { player: 1, action: 'jump' }], ['arrowdown', { player: 1, action: 'block' }],

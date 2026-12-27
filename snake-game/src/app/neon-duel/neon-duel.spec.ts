@@ -99,13 +99,47 @@ describe('Neon Duel', () => {
   it('moves both fighters and lets them jump without crossing', () => {
     key('d');
     key('ArrowLeft');
-    key('w');
+    key(' ');
     vi.advanceTimersByTime(160);
     expect(game.fighters()[0].x).toBeGreaterThan(30);
     expect(game.fighters()[1].x).toBeLessThan(70);
     expect(game.fighters()[0].y).toBeGreaterThan(0);
     vi.advanceTimersByTime(2000);
     expect(game.fighters()[1].x - game.fighters()[0].x).toBeGreaterThanOrEqual(9);
+  });
+
+  it('uses Space to jump while W activates an ability without intercepting button activation', () => {
+    key('w');
+    expect(game.fighters()[0].velocityY).toBe(0);
+    expect(game.fighters()[0].cooldowns[1]).toBe(5000);
+    const button = document.createElement('button');
+    const buttonSpace = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+    button.dispatchEvent(buttonSpace);
+    game.onKeydown(buttonSpace);
+    expect(buttonSpace.defaultPrevented).toBe(false);
+    expect(game.fighters()[0].velocityY).toBe(0);
+    key(' ');
+    key('ArrowUp');
+    expect(game.fighters()[0].velocityY).toBeGreaterThan(0);
+    expect(game.fighters()[1].velocityY).toBeGreaterThan(0);
+  });
+
+  it('tracks actual movement and briefly marks a landing for the artwork', () => {
+    key('d');
+    vi.advanceTimersByTime(80);
+    expect(game.fighters()[0].moving).toBe(true);
+    game.onKeyup(new KeyboardEvent('keyup', { key: 'd' }));
+    vi.advanceTimersByTime(80);
+    expect(game.fighters()[0].moving).toBe(false);
+
+    key(' ');
+    vi.advanceTimersByTime(300);
+    expect(game.fighters()[0].y).toBeGreaterThan(10);
+    vi.advanceTimersByTime(350);
+    expect(game.fighters()[0].y).toBe(0);
+    expect(game.fighters()[0].landing).toBeGreaterThan(0);
+    vi.advanceTimersByTime(200);
+    expect(game.fighters()[0].landing).toBe(0);
   });
 
   it('faces each fighter in their movement direction and retains it when stopped', () => {
@@ -126,19 +160,133 @@ describe('Neon Duel', () => {
     expect(game.fighters().map((fighter) => fighter.facing)).toEqual(['right', 'left']);
   });
 
-  it('reduces damage while blocking and allows one hit per attack', () => {
+  it('absorbs hits with the block bubble and applies excess damage when it breaks', () => {
     game.fighters.update(([rook, flux]) => [{ ...rook, x: 40 }, { ...flux, x: 51 }]);
     key('ArrowDown');
     key('f');
     vi.advanceTimersByTime(500);
-    expect(game.fighters()[1].health).toBe(98);
-
-    game.onKeyup(new KeyboardEvent('keyup', { key: 'ArrowDown' }));
-    game.onKeyup(new KeyboardEvent('keyup', { key: 'f' }));
-    vi.advanceTimersByTime(32);
+    expect(game.fighters()[1].health).toBe(100);
+    expect(game.fighters()[1].blockHealth).toBe(12);
     key('f');
     vi.advanceTimersByTime(500);
-    expect(game.fighters()[1].health).toBe(90);
+    expect(game.fighters()[1].blockHealth).toBe(4);
+    key('f');
+    vi.advanceTimersByTime(200);
+    expect(game.fighters()[1].blockHealth).toBe(0);
+    expect(game.fighters()[1].health).toBe(96);
+    expect(game.fighters()[1].blocking).toBe(false);
+    expect(game.fighters()[1].blockCooldown).toBeGreaterThan(9800);
+  });
+
+  it('ends a released block immediately and freezes its cooldown while paused', () => {
+    key('s');
+    expect(game.fighters()[0].blockHealth).toBe(20);
+    game.onKeyup(new KeyboardEvent('keyup', { key: 's' }));
+    expect(game.fighters()[0].blocking).toBe(false);
+    expect(game.fighters()[0].blockCooldown).toBe(10000);
+    key('s');
+    expect(game.fighters()[0].blocking).toBe(false);
+    game.togglePause();
+    vi.advanceTimersByTime(2000);
+    expect(game.fighters()[0].blockCooldown).toBe(10000);
+    game.togglePause();
+    vi.advanceTimersByTime(10100);
+    key('s');
+    expect(game.fighters()[0].blockHealth).toBe(20);
+    game.start();
+    expect(game.fighters()[0].blockCooldown).toBe(0);
+  });
+
+  it('uses Rook’s existing kick in slot 1 and keeps the normal kick available during cooldown', () => {
+    game.fighters.update(([rook, flux]) => [{ ...rook, x: 40 }, { ...flux, x: 51 }]);
+    const browserShortcut = new KeyboardEvent('keydown', { key: 'q', ctrlKey: true, cancelable: true });
+    game.onKeydown(browserShortcut);
+    expect(browserShortcut.defaultPrevented).toBe(false);
+    expect(game.fighters()[0].attack).toBeNull();
+    key('q');
+    expect(game.fighters()[0].attack?.kind).toBe('kick');
+    expect(game.fighters()[0].cooldowns[0]).toBe(5000);
+    vi.advanceTimersByTime(700);
+    expect(game.fighters()[1].health).toBe(87);
+    key('q');
+    expect(game.fighters()[0].attack).toBeNull();
+    key('g');
+    expect(game.fighters()[0].attack?.kind).toBe('kick');
+  });
+
+  it('maps Q, W, E, R and T to the five ability slots instead of number keys', () => {
+    key('1');
+    expect(game.fighters()[0].cooldowns).toEqual([0, 0, 0, 0, 0]);
+    for (const [slot, abilityKey] of ['q', 'W', 'e', 'r', 't'].entries()) {
+      game.start();
+      game.fighters.update(([rook, flux]) => [{ ...rook, health: 80 }, flux]);
+      key(abilityKey);
+      expect(game.fighters()[0].cooldowns[slot]).toBe(5000);
+      expect(game.fighters()[1].cooldowns).toEqual([0, 0, 0, 0, 0]);
+    }
+  });
+
+  it('pauses cooldowns and resets them for a rematch', () => {
+    key('w');
+    vi.advanceTimersByTime(500);
+    const remaining = game.fighters()[0].cooldowns[1];
+    expect(remaining).toBeGreaterThan(0);
+    game.togglePause();
+    vi.advanceTimersByTime(2000);
+    expect(game.fighters()[0].cooldowns[1]).toBe(remaining);
+    game.togglePause();
+    vi.advanceTimersByTime(5100);
+    expect(game.fighters()[0].cooldowns[1]).toBe(0);
+    key('w');
+    expect(game.fighters()[0].cooldowns[1]).toBe(5000);
+    game.start();
+    expect(game.fighters()[0].cooldowns).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it('applies healing, guard and knockback to the correct fighter', () => {
+    key('t');
+    expect(game.fighters()[0].cooldowns[4]).toBe(0);
+    game.fighters.update(([rook, flux]) => [{ ...rook, x: 40, health: 96 }, { ...flux, x: 51 }]);
+    key('t');
+    expect(game.fighters()[0].health).toBe(100);
+    key('r');
+    expect(game.fighters()[0].guard).toBe(3000);
+    game.useAbility(1, 2);
+    vi.advanceTimersByTime(200);
+    expect(game.fighters()[0].health).toBe(94);
+    expect(game.fighters()[0].x).toBe(35);
+    expect(game.fighters()[0].stun).toBeGreaterThan(0);
+  });
+
+  it('only assigns ability keys to player 1 and lets player 2 use their own buttons', () => {
+    key('t');
+    expect(game.fighters()[1].haste).toBe(0);
+    game.useAbility(1, 4);
+    expect(game.fighters()[1].haste).toBe(3000);
+    expect(game.fighters()[1].cooldowns[4]).toBe(5000);
+    key('ArrowRight');
+    vi.advanceTimersByTime(200);
+    expect(game.fighters()[1].x).toBeGreaterThan(75);
+  });
+
+  it('lets the computer use abilities and does not allow a human to activate them for it', () => {
+    start('cpu');
+    game.fighters.update(([first, second]) => [{ ...first, x: 40 }, { ...second, x: 51 }]);
+    game.useAbility(1, 4);
+    expect(game.fighters()[1].cooldowns[4]).toBe(0);
+    vi.advanceTimersByTime(600);
+    expect(game.fighters()[1].cooldowns.some((remaining) => remaining > 0)).toBe(true);
+  });
+
+  it('starts the computer block cooldown even when it immediately uses an ability', () => {
+    start('cpu');
+    game.fighters.update(([first, second]) => [{ ...first, x: 40 }, { ...second, x: 51 }]);
+    key('f');
+    vi.advanceTimersByTime(180);
+    expect(game.fighters()[1].blockHealth).toBe(12);
+    vi.advanceTimersByTime(350);
+    expect(game.fighters()[1].blocking).toBe(false);
+    expect(game.fighters()[1].blockCooldown).toBeGreaterThan(9000);
   });
 
   it('uses a left mouse press for a basic punch', () => {
@@ -159,9 +307,10 @@ describe('Neon Duel', () => {
     game.onMouseUp(new MouseEvent('mouseup', { button: 2 }));
     vi.advanceTimersByTime(80);
     expect(game.fighters()[0].blocking).toBe(true);
+    expect(game.fighters()[0].blockCooldown).toBe(0);
     game.onKeyup(new KeyboardEvent('keyup', { key: 's' }));
-    vi.advanceTimersByTime(80);
     expect(game.fighters()[0].blocking).toBe(false);
+    expect(game.fighters()[0].blockCooldown).toBe(10000);
   });
 
   it('clears mouse block on pause and only suppresses the arena menu during play', () => {
@@ -312,6 +461,22 @@ describe('Neon Duel interface', () => {
     expect(element.querySelectorAll('.health-group strong')[0].textContent).toContain('FLUX');
     expect(element.querySelectorAll('.health-group strong')[1].textContent).toContain('ROOK');
     const game = harness.routeDebugElement!.componentInstance as NeonDuel;
+    game.onKeydown(new KeyboardEvent('keydown', { key: 's', cancelable: true }));
+    harness.fixture.detectChanges();
+    expect(element.querySelectorAll('.block-bubble')).toHaveLength(1);
+    expect(element.querySelector('.block-status')?.textContent).toContain('20 / 20');
+    game.onKeyup(new KeyboardEvent('keyup', { key: 's' }));
+    harness.fixture.detectChanges();
+    expect(element.querySelectorAll('.block-bubble')).toHaveLength(0);
+    expect(element.querySelector('.block-status')?.textContent).toContain('10s cooldown');
+    const abilityGroups = element.querySelectorAll('.ability-buttons');
+    expect(abilityGroups).toHaveLength(2);
+    expect(abilityGroups[0].querySelectorAll('button')).toHaveLength(5);
+    const playerTwoAbility = abilityGroups[1].querySelectorAll<HTMLButtonElement>('button')[3];
+    playerTwoAbility.click();
+    harness.fixture.detectChanges();
+    expect(game.fighters()[1].guard).toBe(3000);
+    expect(playerTwoAbility.disabled).toBe(true);
     const arena = element.querySelector<HTMLElement>('.arena')!;
     const frame = element.querySelector<HTMLElement>('.duel-frame')!;
     expect(document.activeElement).toBe(arena);
@@ -366,6 +531,20 @@ describe('Neon Duel interface', () => {
       expect(fighters[1].querySelector('.vesper-detail')).not.toBeNull();
       expect(element.querySelectorAll('.health-group strong')[0].textContent).toContain('EMBER');
       expect(element.querySelectorAll('.health-group strong')[1].textContent).toContain('VESPER');
+      const game = fixture.componentInstance;
+      game.fighters.update(([first, second]) => [
+        { ...first, moving: true, velocityY: 10, attack: { kind: 'kick', elapsed: 0, connected: false } },
+        { ...second, landing: 100 },
+      ]);
+      fixture.detectChanges();
+      expect(fighters[0].classList.contains('walking')).toBe(true);
+      expect(fighters[0].classList.contains('airborne')).toBe(true);
+      expect(fighters[0].classList.contains('kicking')).toBe(true);
+      expect(fighters[0].style.getPropertyValue('--attack-duration')).toBe('650ms');
+      expect(fighters[1].classList.contains('landing')).toBe(true);
+      game.togglePause();
+      fixture.detectChanges();
+      expect(fighters[0].classList.contains('animation-paused')).toBe(true);
     } finally {
       fixture.destroy();
       random.mockRestore();

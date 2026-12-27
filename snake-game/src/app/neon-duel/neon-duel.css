@@ -13,30 +13,158 @@
 .opponent-health { text-align: right; }
 .health-track { height: 12px; overflow: hidden; border: 1px solid #fff9; background: #101222; }
 .health { display: block; height: 100%; }
+.block-status { margin-top: 4px; font-size: 9px; }
 .opponent-health .health { margin-left: auto; }
 .round-time { min-width: 45px; text-align: center; color: #fff; font: 700 25px Georgia, serif; }
 .duel-frame { border-color: #3c4761; background: #17172a; }
+.duel-frame > .overlay { z-index: 2; }
 .arena { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #1d2732; }
 .arena-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fighter { --suit: #d76677; --suit-dark: #793b52; --trim: #f2a0a9; position: absolute; z-index: 1; width: 17%; height: 55%; transform: translateX(-50%); }
-.ember-detail, .vesper-detail { display: none; }
-.fighter.ember .ember-detail { display: block; fill: var(--trim); }
-.fighter.vesper .vesper-detail { display: block; fill: var(--suit-dark); }
+.fighter.guarded::before { content: ''; position: absolute; inset: 12% 14% 6%; border: 2px solid var(--trim); border-radius: 50%; background: #ffffff18; pointer-events: none; }
+.block-bubble { position: absolute; z-index: 1; inset: -2% -22% 1%; border: 2px solid #bbf4ff; border-radius: 50%; background: radial-gradient(ellipse at 30% 25%, #ffffff44, #75d8ff14 50%, #69caff38); box-shadow: 0 0 12px #80eaffaa, inset 0 0 12px #b4efff88; pointer-events: none; transition: transform .18s ease-out; }
+.fighter.hastened svg, .fighter.special-attack svg { filter: drop-shadow(0 0 5px var(--trim)); }
+.ability-feedback { position: absolute; top: -8%; left: 50%; transform: translateX(-50%); color: #fff; font-size: 10px; font-weight: 800; white-space: nowrap; text-shadow: 0 1px 3px #000; pointer-events: none; }
+.rook-detail, .flux-detail, .ember-detail, .vesper-detail { display: none; }
+.fighter.ember .ember-detail { display: block; }
+.fighter.vesper .vesper-detail { display: block; }
+.fighter.rook .rook-detail { display: block; }
+.fighter.flux .flux-detail { display: block; }
+.rook-robe { fill: var(--suit); }
+.rook-highlight { fill: #fff; opacity: .6; }
+.rook-sash, .rook-knot, .rook-headband, .rook-headband-knot, .rook-headband-tails { fill: var(--trim); stroke: #8c4b14; stroke-width: 1; stroke-linejoin: round; }
+.rook-wrap { fill: var(--suit); }
+.rook-headband-tails { transform-origin: 38px 29px; animation: headband-flow 1.4s ease-in-out infinite alternate; }
+.fighter.rook .back-arm > .suit-dark, .fighter.rook .front-arm > .suit,
+.fighter.rook .front-forearm > .suit { fill: #ddb08e; }
+.fighter.rook .front-forearm > .seam, .fighter.rook .belt-buckle { display: none; }
+.robe-fold, .wrap-lines { fill: none; stroke: var(--suit-dark); stroke-width: 1.5; stroke-linecap: round; }
+.fighter.rook .helmet, .fighter.rook .visor,
+.fighter.ember .helmet, .fighter.ember .visor,
+.fighter.vesper .helmet, .fighter.vesper .visor { display: none; }
+.flux-vest { fill: var(--suit-dark); }
+.flux-strap, .flux-gauntlet { fill: #252d35; }
+.flux-pouch { fill: var(--trim); stroke: #252d35; stroke-width: 1; }
+.flux-helmet-detail { fill: none; stroke: var(--trim); stroke-width: 1.5; }
+.flux-armor, .flux-shoulder, .flux-knee-pad { fill: var(--suit); stroke: #252d35; stroke-width: 1; }
+.flux-stitch { fill: none; stroke: var(--trim); stroke-width: 1.2; stroke-linecap: round; }
+.ember-cloak { fill: var(--suit-dark); }
+.ember-cloak-fold { fill: #442b2d; opacity: .5; }
+.ember-bodice { fill: var(--suit); }
+.ember-belt { fill: var(--trim); }
+.ember-hair { fill: #542f34; }
+.ember-hat { fill: var(--suit-dark); stroke: var(--trim); stroke-width: 1.5; stroke-linejoin: round; }
+.ember-seams { fill: none; stroke: var(--trim); stroke-width: 1.5; }
+.ember-emblem { fill: #ffce75; }
+.ember-flame { fill: #f47e38; }
+.flame-core { fill: #ffdf85; }
+.vesper-cloak, .vesper-tunic { fill: var(--suit-dark); }
+.vesper-cloak-fold { fill: #211b36; opacity: .55; }
+.vesper-straps { fill: none; stroke: var(--trim); stroke-width: 2; }
+.vesper-stitch, .vesper-leg-strap { fill: none; stroke: var(--trim); stroke-width: 1.2; stroke-linecap: round; }
+.vesper-belt { fill: var(--trim); }
+.vesper-hood { fill: var(--suit-dark); stroke: var(--trim); stroke-width: 1; }
+.vesper-mask, .vesper-glove { fill: #252238; }
 .fighter svg { width: 100%; height: 100%; overflow: visible; }
 .fighter.facing-left svg { transform: scaleX(-1); }
-.fighter-shadow { fill: #10122299; }
+.fighter-shadow { fill: #10122299; transform-origin: 50px 173px; }
 .suit { fill: var(--suit); }
 .suit-dark { fill: var(--suit-dark); }
 .trim { fill: var(--trim); }
-.skin { fill: #e4b893; }
+.skin { fill: #ddb08e; }
+.outline { stroke: #24202b; stroke-width: 1.5; stroke-linejoin: round; }
+.fabric-shadow, .face-shadow { fill: #241e2d; opacity: .2; }
+.fabric-light, .face-light { fill: #fff; opacity: .16; }
+.boot { fill: #272431; }
+.seam, .face-line, .hand-line, .cloth-line { fill: none; stroke: #49353c; stroke-width: 1; stroke-linecap: round; }
+.cloth-line { opacity: .45; }
+.boot-shine { fill: none; stroke: #afb3c0; stroke-width: 1; stroke-linecap: round; opacity: .65; }
+.belt-buckle { fill: #e8c68b; stroke: #4a3431; stroke-width: 1; }
 .helmet { fill: #272d49; }
-.visor { fill: #f3f5ff; }
-.front-arm { transform-origin: 67px 67px; transition: transform 90ms linear; }
-.front-leg { transform-origin: 56px 112px; transition: transform 90ms linear; }
-.fighter.attacking:not(.kicking) .front-arm { transform: rotate(-60deg) translate(5px, -2px); }
-.fighter.kicking .front-leg { transform: rotate(-55deg) translate(5px, -2px); }
-.fighter.blocking .front-arm { transform: rotate(-95deg) translate(-4px, -7px); }
-.fighter.stunned { opacity: .65; }
+.visor { fill: #a4d8e6; }
+.upper-body { transform-origin: 50px 108px; animation: breathe 2.4s ease-in-out infinite; }
+.front-arm { transform-origin: 66px 61px; }
+.front-forearm { transform-origin: 76px 78px; }
+.back-arm { transform-origin: 31px 60px; }
+.front-leg { transform-origin: 53px 110px; }
+.back-leg { transform-origin: 42px 110px; }
+.front-shin { transform-origin: 61px 136px; }
+.back-shin { transform-origin: 33px 138px; }
+.front-foot { transform-origin: 73px 158px; }
+.back-foot { transform-origin: 25px 158px; }
+.front-arm, .front-forearm, .back-arm, .front-leg, .back-leg, .front-shin, .back-shin, .front-foot, .back-foot { transition: transform 100ms ease-out; }
+.fighter.walking:not(.airborne):not(.attacking):not(.blocking):not(.stunned) .front-leg { animation: stride .48s linear infinite; }
+.fighter.walking:not(.airborne):not(.attacking):not(.blocking):not(.stunned) .back-leg { animation: stride .48s linear -.24s infinite; }
+.fighter.walking:not(.airborne):not(.attacking):not(.blocking):not(.stunned) .front-shin { animation: knee-bend .48s ease-in-out infinite; }
+.fighter.walking:not(.airborne):not(.attacking):not(.blocking):not(.stunned) .back-shin { animation: knee-bend .48s ease-in-out -.24s infinite; }
+.fighter.walking:not(.airborne):not(.attacking):not(.blocking):not(.stunned) .front-foot { animation: foot-plant .48s linear infinite; }
+.fighter.walking:not(.airborne):not(.attacking):not(.blocking):not(.stunned) .back-foot { animation: foot-plant .48s linear -.24s infinite; }
+.fighter.walking:not(.airborne):not(.attacking):not(.blocking):not(.stunned) .front-arm { animation: arm-swing .24s ease-in-out infinite alternate-reverse; }
+.fighter.walking:not(.airborne):not(.attacking):not(.blocking):not(.stunned) .back-arm { animation: arm-swing .24s ease-in-out infinite alternate; }
+.fighter.airborne:not(.attacking):not(.stunned) .front-leg { transform: rotate(-25deg); }
+.fighter.airborne:not(.attacking):not(.stunned) .back-leg { transform: rotate(20deg); }
+.fighter.airborne:not(.attacking):not(.stunned) .front-shin { transform: rotate(15deg); }
+.fighter.airborne:not(.attacking):not(.stunned) .back-shin { transform: rotate(25deg); }
+.fighter.airborne:not(.attacking):not(.stunned) .front-arm { transform: rotate(-25deg); }
+.fighter.landing:not(.airborne):not(.attacking):not(.stunned) .upper-body { animation: land .18s ease-out; }
+.fighter.landing:not(.airborne):not(.attacking):not(.stunned):not(.walking) .front-shin { transform: rotate(12deg); }
+.fighter.landing:not(.airborne):not(.attacking):not(.stunned):not(.walking) .back-shin { transform: rotate(12deg); }
+.fighter.attacking:not(.kicking) .front-arm { animation: punch var(--attack-duration) ease-in-out both; }
+.fighter.attacking:not(.kicking) .front-forearm { animation: punch-elbow var(--attack-duration) ease-in-out both; }
+.fighter.kicking .front-leg { animation: kick var(--attack-duration) ease-in-out both; }
+.fighter.kicking .front-shin { animation: kick-knee var(--attack-duration) ease-in-out both; }
+.fighter.attacking .upper-body { animation: attack-lean var(--attack-duration) ease-in-out both; }
+.fighter.stunned .upper-body { animation: recoil .22s ease-out both; }
+.fighter.stunned .front-arm { transform: rotate(25deg); }
+.fighter.animation-paused svg * { animation-play-state: paused !important; }
+@keyframes breathe { 50% { transform: translateY(-2px) rotate(1deg); } }
+@keyframes headband-flow { from { transform: rotate(-6deg); } to { transform: rotate(7deg); } }
+@keyframes stride {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(18deg); }
+  65% { transform: rotate(10deg); }
+  85% { transform: rotate(-12deg); }
+}
+@keyframes knee-bend {
+  0%, 50%, 100% { transform: rotate(0); }
+  65% { transform: rotate(34deg); }
+  80% { transform: rotate(22deg); }
+}
+@keyframes foot-plant {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(-18deg); }
+  65% { transform: rotate(-44deg); }
+  80% { transform: rotate(-16deg); }
+}
+@keyframes arm-swing { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes land { 0% { transform: translateY(3px) rotate(-4deg); } 100% { transform: none; } }
+@keyframes punch {
+  0%, 100% { transform: none; }
+  15% { transform: rotate(24deg); }
+  25%, 62.5% { transform: rotate(-72deg) translate(3px, -1px); }
+}
+@keyframes punch-elbow {
+  0%, 100% { transform: none; }
+  15% { transform: rotate(-15deg); }
+  25%, 62.5% { transform: rotate(24deg); }
+}
+@keyframes kick {
+  0%, 100% { transform: none; }
+  18% { transform: rotate(18deg); }
+  27.7%, 60% { transform: rotate(-68deg) translate(3px, -2px); }
+}
+@keyframes kick-knee {
+  0%, 100% { transform: none; }
+  18% { transform: rotate(30deg); }
+  27.7%, 60% { transform: rotate(-8deg); }
+  75% { transform: rotate(18deg); }
+}
+@keyframes attack-lean {
+  0%, 100% { transform: none; }
+  15% { transform: rotate(-6deg); }
+  27%, 60% { transform: rotate(7deg); }
+}
+@keyframes recoil { 0% { transform: rotate(-14deg) translateX(-3px); } 100% { transform: rotate(-4deg); } }
 .duel-overlay { color: #fff; }
 .duel-button { padding: 12px 15px; border: 1px solid #fff; background: var(--arcade-primary, #26342a); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
 .duel-button:hover:not(:disabled) { filter: brightness(1.3); }
@@ -54,6 +182,8 @@
 .fighter-preview strong, .fighter-preview span { display: block; color: #fff; }
 .fighter-preview span { margin-top: 5px; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
 .fighter-backstory { max-width: 32ch; margin: 12px auto 0; color: #fff; font-size: 13px; line-height: 1.5; text-align: left; }
+.ability-list { max-width: 32ch; margin: 12px auto 0; padding-left: 20px; color: #fff; font-size: 11px; line-height: 1.5; text-align: left; }
+.ability-list li + li { margin-top: 4px; }
 .selection-group { margin-top: 24px; }
 .selection-group h3 { margin: 0 0 10px; color: #fff; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
 .selection-group p { margin-bottom: 10px; }
@@ -73,6 +203,10 @@
 .control-set button { min-width: 58px; min-height: 44px; margin: 3px; padding: 8px; border: 1px solid #fff9; background: #202b2a; color: #fff; font-size: 12px; touch-action: none; user-select: none; }
 .control-set button:hover:not(:disabled), .control-set button:active:not(:disabled) { background: #495c59; }
 .control-set button:disabled { opacity: .6; }
+.control-set .ability-heading { margin: 12px 0 6px; }
+.ability-buttons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.control-set .ability-buttons button { min-width: 0; min-height: 44px; margin: 0; padding: 4px; font-size: 10px; overflow-wrap: anywhere; }
+.ability-button span { display: block; color: #ffd199; }
 .duel-page.is-playing .shell { position: fixed; z-index: 100; inset: 0; display: flex; flex-direction: column; gap: 6px; max-width: none; padding: 8px; background: var(--arcade-background, #18211c); }
 .duel-page.is-playing app-header, .duel-page.is-playing .intro, .duel-page.is-playing .sidebar, .duel-page.is-playing footer { display: none; }
 .duel-page.is-playing .duel-layout { display: flex; flex: 1 1 0; min-height: 0; }
@@ -85,7 +219,10 @@
 .duel-page.is-playing .control-set { flex: 1 1 0; min-width: 0; padding: 6px; }
 .duel-page.is-playing .control-set p { margin-bottom: 3px; }
 .duel-page.is-playing .control-set button { min-width: 50px; min-height: 38px; margin: 2px; padding: 4px; }
+.duel-page.is-playing .control-set .ability-heading { margin: 5px 0 3px; }
+.duel-page.is-playing .control-set .ability-buttons button { min-width: 0; min-height: 44px; margin: 0; }
 @media (max-width: 760px) {
+  .ability-buttons { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
   .selection-layout { grid-template-columns: 1fr; gap: 0; }
   .selection-preview { min-height: 0; }
   .duel-layout { grid-template-columns: 1fr; }
@@ -96,5 +233,11 @@
   .round-time { min-width: 34px; font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .front-arm, .front-leg { transition: none; }
+  .fighter svg * { animation: none !important; transition: none !important; }
+  .block-bubble { transition: none; }
+  .fighter.attacking:not(.kicking) .front-arm { transform: rotate(-72deg); }
+  .fighter.attacking:not(.kicking) .front-forearm { transform: rotate(24deg); }
+  .fighter.kicking .front-leg { transform: rotate(-68deg); }
+  .fighter.kicking .front-shin { transform: rotate(-8deg); }
+  .fighter.stunned .upper-body { transform: rotate(-4deg); }
 }
